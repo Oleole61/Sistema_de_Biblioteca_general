@@ -169,4 +169,30 @@ public class DAO_Usuario implements Crud_Generico<Usuario> {
         return u;
     }
     
+    public int buscarporNombre(String nombre, String apellido) {
+      
+         int id=0;
+         String sql =  """
+                       SELECT 
+                            id_usuario
+                            FROM USUARIOS 
+                            WHERE nombre = ? and apellido = ?
+                            """;
+       
+        try(PreparedStatement ps = conexion.prepareStatement(sql)){
+            
+            ps.setString(1, nombre);
+            ps.setString(2, apellido);
+            
+             ResultSet rs = ps.executeQuery();
+             
+            if(rs.next()) {  
+               id = rs.getInt("id_usuario");
+            }  
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return id;
+    }
+    
 }

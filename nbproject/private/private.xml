@@ -5,16 +5,8 @@
         <group name="Trabajos POO"/>
         <group>
             <file>file:/C:/Users/fabri/OneDrive/Documentos/NetBeansProjects/Proyecto_FINAL_DISEÑO/src/VISTA/Proyecto_FINAL_DISEÑO.java</file>
-            <file>file:/C:/Users/fabri/OneDrive/Documentos/NetBeansProjects/Proyecto_FINAL_DISEÑO/src/conexion/CONEXIONPG.java</file>
-            <file>file:/C:/Users/fabri/OneDrive/Documentos/NetBeansProjects/Proyecto_FINAL_DISEÑO/src/dao/Crud_Generico.java</file>
-            <file>file:/C:/Users/fabri/OneDrive/Documentos/NetBeansProjects/Proyecto_FINAL_DISEÑO/src/dao/DAO_Autor.java</file>
-            <file>file:/C:/Users/fabri/OneDrive/Documentos/NetBeansProjects/Proyecto_FINAL_DISEÑO/src/dao/DAO_Categoria.java</file>
-            <file>file:/C:/Users/fabri/OneDrive/Documentos/NetBeansProjects/Proyecto_FINAL_DISEÑO/src/dao/DAO_DetallePrestamo.java</file>
-            <file>file:/C:/Users/fabri/OneDrive/Documentos/NetBeansProjects/Proyecto_FINAL_DISEÑO/src/dao/DAO_Libro.java</file>
-            <file>file:/C:/Users/fabri/OneDrive/Documentos/NetBeansProjects/Proyecto_FINAL_DISEÑO/src/dao/DAO_Estudiante.java</file>
-            <file>file:/C:/Users/fabri/OneDrive/Documentos/NetBeansProjects/Proyecto_FINAL_DISEÑO/src/dao/DAO_LibroAutor.java</file>
-            <file>file:/C:/Users/fabri/OneDrive/Documentos/NetBeansProjects/Proyecto_FINAL_DISEÑO/src/dao/DAO_Multa.java</file>
-            <file>file:/C:/Users/fabri/OneDrive/Documentos/NetBeansProjects/Proyecto_FINAL_DISEÑO/src/dao/DAO_Prestamo.java</file>
+            <file>file:/C:/Users/fabri/OneDrive/Documentos/NetBeansProjects/Proyecto_FINAL_DISEÑO/src/VISTA/Menu_general.java</file>
+            <file>file:/C:/Users/fabri/OneDrive/Documentos/NetBeansProjects/Proyecto_FINAL_DISEÑO/src/VISTA/Login.java</file>
         </group>
     </open-files>
 </project-private>

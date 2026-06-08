@@ -183,6 +183,31 @@ public class DAO_Estudiante implements Crud_Generico<Estudiante>{
         return es;
     }
 
+    public int buscarporNombre(int id_usuario) {
+      
+         int id=0;
+         String sql =  """
+                       SELECT 
+                            id_estudiante
+                            FROM ESTUDIANTES
+                            WHERE id_usuario = ?
+                            """;
+       
+        try(PreparedStatement ps = conexion.prepareStatement(sql)){
+            
+            ps.setInt(1, id_usuario);
+            
+            
+             ResultSet rs = ps.executeQuery();
+             
+            if(rs.next()) {  
+               id = rs.getInt("id_estudiante");
+            }  
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return id;
+    }
   
     
 }

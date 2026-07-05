@@ -33,7 +33,8 @@ public class DAO_Prestamo implements Crud_Generico<Prestamo>{
 
     @Override
     public void crearDato(Prestamo obj) {
-         String sql ="INSERT INTO PRESTAMOS (id_usuario,fecha_limite,fecha_regreso) VALUES(?,?,?)";
+         String sql ="INSERT INTO PRESTAMOS (id_usuario,fecha_limite,fecha_regreso,activo) VALUES(?,?,?,?)";
+         int idGenerado=0;
         try (PreparedStatement ps = conexion.prepareStatement(sql))
         {
             ps.setInt(1, obj.getUsuario().getId_usuario());
@@ -44,6 +45,7 @@ public class DAO_Prestamo implements Crud_Generico<Prestamo>{
             }else{
               ps.setNull(3, java.sql.Types.DATE);
             }
+            ps.setBoolean(4,obj.isActivo());
             
             ps.executeUpdate();
             
@@ -52,6 +54,7 @@ public class DAO_Prestamo implements Crud_Generico<Prestamo>{
                 e.printStackTrace();
        }
     }
+    
 
     @Override
     public void actualizarDato(Prestamo obj) {
@@ -81,7 +84,10 @@ public class DAO_Prestamo implements Crud_Generico<Prestamo>{
 
     @Override
     public void eliminarDato(int id) {
-        String sql= "DELETE FROM PRESTAMOS WHERE id_prestamo = ?";
+        String sql= """
+                   UPDATE PRESTAMOS SET activo = FALSE 
+                   WHERE id_prestamo = ?
+                   """;
         try(PreparedStatement ps = conexion.prepareStatement(sql)) {
             ps.setInt(1, id);
             int filas = ps.executeUpdate();
@@ -103,10 +109,13 @@ public class DAO_Prestamo implements Crud_Generico<Prestamo>{
                        U.edad,
                        U.telefono,
                        U.email,
+                       U.clave,
+                       U.activo AS Uactivo,
                        P.id_prestamo,
                        P.fecha_inicio,
                        P.fecha_limite,
-                       P.fecha_regreso
+                       P.fecha_regreso,
+                       P.activo AS Pactivo
                        FROM PRESTAMOS P
                        INNER JOIN USUARIOS U ON P.id_usuario = U.id_usuario
                        INNER JOIN ROLES R ON U.id_rol = R.id_rol
@@ -118,11 +127,15 @@ public class DAO_Prestamo implements Crud_Generico<Prestamo>{
             while (rs.next()){
                 Rol r = new Rol(rs.getInt("id_rol"),
                         rs.getString("tipo_rol"));
-                Usuario u = new Usuario(rs.getInt("id_usuario"),
+                Usuario u = new Usuario(
+                        rs.getInt("id_usuario"), 
                         rs.getString("nombre"), 
                         rs.getString("apellido"), 
-                        rs.getInt("edad"), rs.getString("telefono"), 
-                        rs.getString("email"), 
+                        rs.getInt("edad"), 
+                        rs.getString("telefono"), 
+                        rs.getString("email"),
+                        rs.getString("clave"),
+                        rs.getBoolean("Uactivo"),
                         r);
                 
                 LocalDate fechaRegreso = null;
@@ -134,7 +147,7 @@ public class DAO_Prestamo implements Crud_Generico<Prestamo>{
                 Prestamo p = new Prestamo(rs.getInt("id_prestamo"),
                          rs.getDate("fecha_inicio").toLocalDate(),
                         rs.getDate("fecha_limite").toLocalDate(),
-                        fechaRegreso, 
+                        fechaRegreso,rs.getBoolean("Pactivo"),
                         u);
                         
               
@@ -162,10 +175,13 @@ public class DAO_Prestamo implements Crud_Generico<Prestamo>{
                        U.edad,
                        U.telefono,
                        U.email,
+                       U.clave ,
+                       U.activo AS Uactivo,
                        P.id_prestamo,
                        P.fecha_inicio,
                        P.fecha_limite,
-                       P.fecha_regreso
+                       P.fecha_regreso,
+                       P.activo AS Pactivo
                        FROM PRESTAMOS P
                        INNER JOIN USUARIOS U ON P.id_usuario = U.id_usuario
                        INNER JOIN ROLES R ON U.id_rol = R.id_rol
@@ -179,11 +195,15 @@ public class DAO_Prestamo implements Crud_Generico<Prestamo>{
             if(rs.next()) {  
                 Rol r = new Rol(rs.getInt("id_rol"),
                         rs.getString("tipo_rol"));
-                Usuario u = new Usuario(rs.getInt("id_usuario"),
+                Usuario u = new Usuario(
+                        rs.getInt("id_usuario"), 
                         rs.getString("nombre"), 
                         rs.getString("apellido"), 
-                        rs.getInt("edad"), rs.getString("telefono"), 
-                        rs.getString("email"), 
+                        rs.getInt("edad"), 
+                        rs.getString("telefono"), 
+                        rs.getString("email"),
+                        rs.getString("clave"),
+                        rs.getBoolean("Uactivo"),
                         r);
                 LocalDate fechaRegreso = null;
                 
@@ -194,7 +214,7 @@ public class DAO_Prestamo implements Crud_Generico<Prestamo>{
                  p = new Prestamo(rs.getInt("id_prestamo"),
                          rs.getDate("fecha_inicio").toLocalDate(),
                         rs.getDate("fecha_limite").toLocalDate(),
-                        fechaRegreso, 
+                        fechaRegreso,rs.getBoolean("Pactivo") ,
                         u);
                         
             }  
@@ -203,6 +223,19 @@ public class DAO_Prestamo implements Crud_Generico<Prestamo>{
             e.printStackTrace();
         }
         return p;
+    }
+    
+    public int obtenerUltimoIdPrestamo() {
+    String sql = "SELECT currval(pg_get_serial_sequence('prestamos', 'id_prestamo'))";
+    try (Statement st = conexion.createStatement();
+         ResultSet rs = st.executeQuery(sql)) {
+        if (rs.next()) {
+            return rs.getInt(1);
+        }
+    } catch (SQLException e) {
+        e.printStackTrace();
+    }
+    return 0;
     }
 
     

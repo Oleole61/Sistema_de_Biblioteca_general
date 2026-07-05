@@ -28,10 +28,11 @@ public class DAO_Categoria implements Crud_Generico<Categoria>{
     
     @Override
     public void crearDato(Categoria obj) {
-        String sql ="INSERT INTO CATEGORIAS (nombre_categoria) VALUES(?)";
+        String sql ="INSERT INTO CATEGORIAS (nombre_categoria, activo) VALUES(?,?)";
         try (PreparedStatement ps = conexion.prepareStatement(sql))
         {
             ps.setString(1, obj.getNombre_categoria());
+            ps.setBoolean(2, obj.isActivo());
             ps.executeUpdate();
             
            
@@ -60,7 +61,10 @@ public class DAO_Categoria implements Crud_Generico<Categoria>{
 
     @Override
     public void eliminarDato(int id) {
-        String sql= "DELETE FROM CATEGORIAS WHERE id_categoria = ?";
+        String sql= """
+                   UPDATE CATEGORIAS SET activo = FALSE
+                   WHERE id_categoria = ?
+                   """;
         try(PreparedStatement ps = conexion.prepareStatement(sql)) {
             ps.setInt(1, id);
             
@@ -76,7 +80,8 @@ public class DAO_Categoria implements Crud_Generico<Categoria>{
         String sql =  """
                        SELECT 
                             id_categoria,
-                            nombre_categoria
+                            nombre_categoria,
+                            activo
                             FROM CATEGORIAS
                             """;
         
@@ -85,7 +90,7 @@ public class DAO_Categoria implements Crud_Generico<Categoria>{
              
             while (rs.next()){
                 Categoria c = new Categoria(rs.getInt("id_categoria"),
-                        rs.getString("nombre_categoria"));
+                        rs.getString("nombre_categoria"), rs.getBoolean("activo"));
                         
               
             lista.add(c);
@@ -103,7 +108,8 @@ public class DAO_Categoria implements Crud_Generico<Categoria>{
          String sql =  """
                        SELECT 
                             id_categoria,
-                            nombre_categoria
+                            nombre_categoria,
+                            activo
                             FROM CATEGORIAS
                             WHERE id_categoria = ?
                             """;
@@ -114,7 +120,8 @@ public class DAO_Categoria implements Crud_Generico<Categoria>{
              ResultSet rs = ps.executeQuery();
             if(rs.next()) {  
                 c = new Categoria(rs.getInt("id_categoria"), 
-                        rs.getString("nombre_categoria"));
+                        rs.getString("nombre_categoria"),
+                        rs.getBoolean("activo"));
             }  
         } catch (SQLException e) {
             e.printStackTrace();
@@ -122,5 +129,27 @@ public class DAO_Categoria implements Crud_Generico<Categoria>{
         return c;
     }
    
-
+    public int buscarID(Categoria c) {
+         int id = 0;
+         
+         String sql =  """
+                       SELECT 
+                            id_categoria
+                            FROM CATEGORIAS
+                            WHERE nombre_categoria = ?
+                            """;
+       
+        try(PreparedStatement ps = conexion.prepareStatement(sql)){
+            
+            ps.setString(1, c.getNombre_categoria());
+             ResultSet rs = ps.executeQuery();
+            if(rs.next()) {  
+                id = rs.getInt("id_categoria");
+                        
+            }  
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return id;
+    }
 }

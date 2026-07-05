@@ -103,27 +103,16 @@ public class DAO_Multa implements Crud_Generico<Multa>{
         List<Multa> lista = new LinkedList<>();
         String sql =  """
                        SELECT 
-                       R.id_rol,
-                       R.tipo_rol, 
-                       U.id_usuario,
-                       U.nombre,
-                       U.apellido,
-                       U.edad,
-                       U.telefono,
-                       U.email,
-                       P.id_prestamo,
-                       P.fecha_inicio,
-                       P.fecha_limite,
-                       P.fecha_regreso,
-                       M.id_multa,
-                       M.monto,
-                       M.detalle_multa,
-                       M.estado_pago,
-                       M.fecha_pago
-                       FROM MULTAS M
-                       INNER JOIN PRESTAMOS P ON M.id_prestamo = P.id_prestamo
+                           R.id_rol, R.tipo_rol, U.id_usuario, U.nombre, U.apellido, 
+                           U.edad, U.telefono, U.email, U.clave, U.activo AS Uactivo,
+                           P.id_prestamo, P.fecha_inicio, P.fecha_limite, P.fecha_regreso, P.activo AS Pactivo,
+                           M.id_multa, M.monto, M.detalle_multa, M.estado_pago, M.fecha_pago
+                       FROM PRESTAMOS P
+                       -- Usamos LEFT JOIN para obtener el préstamo aunque no tenga multa
+                       LEFT JOIN MULTAS M ON P.id_prestamo = M.id_prestamo
                        INNER JOIN USUARIOS U ON P.id_usuario = U.id_usuario
-                       INNER JOIN ROLES R ON U.id_rol = R.id_rol
+                       INNER JOIN ROLES R ON U.id_rol = R.id_rol;
+                      
                        """;
         
         try (Statement st = conexion.createStatement();
@@ -132,11 +121,15 @@ public class DAO_Multa implements Crud_Generico<Multa>{
             while (rs.next()){
                 Rol r = new Rol(rs.getInt("id_rol"),
                         rs.getString("tipo_rol"));
-                Usuario u = new Usuario(rs.getInt("id_usuario"),
+                Usuario u = new Usuario(
+                        rs.getInt("id_usuario"), 
                         rs.getString("nombre"), 
                         rs.getString("apellido"), 
-                        rs.getInt("edad"), rs.getString("telefono"), 
-                        rs.getString("email"), 
+                        rs.getInt("edad"), 
+                        rs.getString("telefono"), 
+                        rs.getString("email"),
+                        rs.getString("clave"),
+                        rs.getBoolean("Uactivo"),
                         r);
                 
                 LocalDate fechaRegreso = null;
@@ -149,7 +142,7 @@ public class DAO_Multa implements Crud_Generico<Multa>{
                 Prestamo p = new Prestamo(rs.getInt("id_prestamo"),
                          rs.getDate("fecha_inicio").toLocalDate(),
                         rs.getDate("fecha_limite").toLocalDate(),
-                        fechaRegreso, 
+                        fechaRegreso, rs.getBoolean("Pactivo"),
                         u);
                 
                 LocalDate fechapago = null;
@@ -188,10 +181,13 @@ public class DAO_Multa implements Crud_Generico<Multa>{
                        U.edad,
                        U.telefono,
                        U.email,
+                       U.clave,
+                       U.activo AS Uactivo,
                        P.id_prestamo,
                        P.fecha_inicio,
                        P.fecha_limite,
                        P.fecha_regreso,
+                       P.activo AS Pactivo,
                        M.id_multa,
                        M.monto,
                        M.detalle_multa,
@@ -211,11 +207,14 @@ public class DAO_Multa implements Crud_Generico<Multa>{
             if(rs.next()) {  
                 Rol r = new Rol(rs.getInt("id_rol"),
                         rs.getString("tipo_rol"));
-                Usuario u = new Usuario(rs.getInt("id_usuario"),
+                Usuario u = new Usuario(rs.getInt("id_usuario"), 
                         rs.getString("nombre"), 
                         rs.getString("apellido"), 
-                        rs.getInt("edad"), rs.getString("telefono"), 
-                        rs.getString("email"), 
+                        rs.getInt("edad"), 
+                        rs.getString("telefono"), 
+                        rs.getString("email"),
+                        rs.getString("clave"),
+                        rs.getBoolean("Uactivo"),
                         r);
                 
                 LocalDate fechaRegreso = null;
@@ -227,7 +226,7 @@ public class DAO_Multa implements Crud_Generico<Multa>{
                  Prestamo p = new Prestamo(rs.getInt("id_prestamo"),
                          rs.getDate("fecha_inicio").toLocalDate(),
                         rs.getDate("fecha_limite").toLocalDate(),
-                        fechaRegreso, 
+                        fechaRegreso, rs.getBoolean("Pactivo"),
                         u);
                 
                 LocalDate fechapago = null;

@@ -13,27 +13,22 @@ public class Autor {
     private String nombre;
     private String apellido;
     private String pais;
+    private boolean activo;
 
-    public Autor(int id_autor, String nombre, String apellido, String pais) {
+    public Autor(int id_autor, String nombre, String apellido, String pais, boolean activo) {
         this.id_autor = id_autor;
         this.nombre = nombre;
         this.apellido = apellido;
         this.pais = pais;
+        this.activo = activo;
     }
     
-      public Autor(String nombre, String apellido, String pais) {
+    public Autor(String nombre, String apellido, String pais, boolean activo) {
         
         this.nombre = nombre;
         this.apellido = apellido;
         this.pais = pais;
-    }
-
-    public String getPais() {
-        return pais;
-    }
-
-    public void setPais(String pais) {
-        this.pais = pais;
+        this.activo = activo;
     }
 
     public int getId_autor() {
@@ -59,6 +54,26 @@ public class Autor {
     public void setApellido(String apellido) {
         this.apellido = apellido;
     }
+
+    public String getPais() {
+        return pais;
+    }
+
+    public void setPais(String pais) {
+        this.pais = pais;
+    }
+
+    public boolean isActivo() {
+        return activo;
+    }
+
+    public void setActivo(boolean activo) {
+        this.activo = activo;
+    }
+    
+    
+
+    
     
       
     

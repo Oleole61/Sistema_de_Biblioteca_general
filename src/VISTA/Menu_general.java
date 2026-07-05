@@ -4,41 +4,99 @@
  */
 package VISTA;
 
+import dao.DAO_Autor;
+import dao.DAO_Categoria;
+import dao.DAO_DetallePrestamo;
 import dao.DAO_Estudiante;
+import dao.DAO_Libro;
+import dao.DAO_LibroAutor;
+import dao.DAO_Multa;
+import dao.DAO_Prestamo;
 import dao.DAO_Rol;
 import dao.DAO_Usuario;
 import java.net.ResponseCache;
 import java.util.LinkedList;
 import java.util.List;
+import javax.swing.ButtonGroup;
 import javax.swing.JButton;
+import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JRadioButton;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
+import modelo.Autor;
+import modelo.Categoria;
 import modelo.Estudiante;
+import modelo.Libro;
+import modelo.LibroAutor;
 import modelo.Rol;
 import modelo.Usuario;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import javax.swing.RowFilter;
+import javax.swing.table.TableRowSorter;
+import modelo.DetallePrestamo;
+import modelo.Multa;
+import modelo.Prestamo;
+import Proxy_Login.Proxylogin;
+import Proxy_Login.SesionGlobal;
+
 
 /**
  *
  * @author fabri
  */
 public class Menu_general extends javax.swing.JFrame {
+    /*Variable gobal para verificar tipo de usuario*/
+    Usuario usuariosTipo;
+    
+    
+    /*Para la tabla de Usuarios*/
     DAO_Usuario Usuariod= new DAO_Usuario();
     DAO_Rol Rold= new DAO_Rol();
     DAO_Estudiante Estudianted = new DAO_Estudiante();
     List<Usuario>Usuariosbd = new LinkedList<>();
     List<Rol>Rolbd= new LinkedList<>();
     
+    /*Para la tabla de Libros*/
+    DAO_Libro Librod= new DAO_Libro();
+    DAO_Autor Autord= new DAO_Autor();
+    DAO_Categoria Categoriad= new DAO_Categoria();
+    DAO_LibroAutor LibroAutord = new DAO_LibroAutor();
+    List<LibroAutor>LibroAutorbd=new LinkedList<>();
     
+    /*Datos para los prestamos y tabla prestamos*/
+    DAO_Prestamo Prestamod= new DAO_Prestamo();
+    DAO_DetallePrestamo DetallePrestamod = new DAO_DetallePrestamo();
+    List<DetallePrestamo> DetallePrestamobd = new LinkedList<>();
+    
+    /*Datos para las multas, tablas multas y tabla historial*/
+    DAO_Multa Multad = new DAO_Multa();
+    List<Multa>Multabd = new LinkedList<>();
+    
+    
+    
+    
+    /**/
     /**
      * Creates new form Menu_general
      */
     public Menu_general() {
         initComponents();
+        
+        String usuarioQueEntro = SesionGlobal.emailUsuario;
+        Usuario U = Usuariod.buscarporID(Usuariod.buscarporCorreo(usuarioQueEntro));
+        nombreUser_lbl.setText(U.getNombre());
+        udadUser_lbl.setText(String.valueOf(U.getEdad()));
+        cargoUser_lbl.setText(U.getRol().getTipo_rol());
+        usuariosTipo=U;
+        System.out.println(usuariosTipo.getRol().getTipo_rol());
+        
         Rolbd= Rold.listarDatos();
-       
+        
+        /*Tablas de Usuarios*/
         DefaultTableModel modeloUsuario = new DefaultTableModel();
         modeloUsuario.addColumn("id");
         modeloUsuario.addColumn("Rol");
@@ -47,19 +105,176 @@ public class Menu_general extends javax.swing.JFrame {
         modeloUsuario.addColumn("Edad");
         modeloUsuario.addColumn("Telefono");
         modeloUsuario.addColumn("Email");
+        modeloUsuario.addColumn("Clave");
+        modeloUsuario.addColumn("Estado");
         Usuariosbd = Usuariod.listarDatos();
         for (Usuario usuario : Usuariosbd) {
+            if(usuario.isActivo()){
             modeloUsuario.addRow(new Object[]{
             usuario.getId_usuario(),
             usuario.getRol().getId_rol(),
             usuario.getNombre(),
             usuario.getApellido(),
-            usuario.getEdad(),
+            usuario.getEdad() ,
             usuario.getTelefono(),
-            usuario.getEmail()
+            usuario.getEmail(),
+            usuario.getClave(),
+            usuario.getActivoString()
             });  
+            }
+            
         }
         Usuarios_tbl.setModel(modeloUsuario);
+        
+        /*Tablas de Libros*/
+        DefaultTableModel modeloLibro = new DefaultTableModel();
+        modeloLibro.addColumn("id");
+        modeloLibro.addColumn("ISBN");
+        modeloLibro.addColumn("Titulo");
+        modeloLibro.addColumn("Categoria");
+        modeloLibro.addColumn("Autor");
+        modeloLibro.addColumn("Pais");
+        modeloLibro.addColumn("Cantidad");
+        modeloLibro.addColumn("Estado");
+        
+        LibroAutorbd = LibroAutord.listarDatos();
+        for (LibroAutor LA : LibroAutorbd) {
+            
+            if(LA.getLibro().isActivo()){
+                modeloLibro.addRow(new Object[]{
+                LA.getLibro().getId_libros(),
+                LA.getLibro().getISBN(),
+                LA.getLibro().getTitulo(),
+                LA.getLibro().getCategoria().getNombre_categoria(),
+                LA.getAutor().getNombre()+" "+LA.getAutor().getApellido(),
+                LA.getAutor().getPais(),
+                LA.getLibro().getCantidad_disponible(),
+                LA.getLibro().getActivoString(),
+            });
+                
+            }
+            
+        }
+        Libros_tbl.setModel(modeloLibro);
+        
+        DefaultTableModel modeloPrestamos = new DefaultTableModel();
+        modeloPrestamos.addColumn("Usuario");
+        modeloPrestamos.addColumn("Titutlo");
+        modeloPrestamos.addColumn("Categoria");
+        modeloPrestamos.addColumn("id_prestamo");
+        modeloPrestamos.addColumn("Fecha limite");
+        modeloPrestamos.addColumn("Prestamo");
+        
+        DetallePrestamobd=DetallePrestamod.listarDatos();
+        for (DetallePrestamo DP : DetallePrestamobd) {
+            if(DP.getPrestamo().isActivo()){
+                modeloPrestamos.addRow(new Object[]{
+                DP.getPrestamo().getUsuario().getNombre(),
+                DP.getLibro().getTitulo(),
+                DP.getLibro().getCategoria().getNombre_categoria(),
+                DP.getPrestamo().getId_prestamos(),
+                DP.getPrestamo().getFecha_limite(),
+                DP.getPrestamo().getActivo()
+                });
+            }
+        }
+        
+        tbl_Prestamos.setModel(modeloPrestamos);
+        
+        /*Tabla Historial*/
+        DefaultTableModel modeloHistorial=new DefaultTableModel();
+            modeloHistorial.addColumn("Nombre");
+            modeloHistorial.addColumn("Edad");
+            modeloHistorial.addColumn("Correo");
+            modeloHistorial.addColumn("id_prestamo");
+            modeloHistorial.addColumn("Estado");
+            Multabd=Multad.listarDatos();
+        
+        if(usuariosTipo.getRol().getTipo_rol().equalsIgnoreCase("Administrador")){
+            
+            for (Multa M : Multabd) {
+                modeloHistorial.addRow(new Object[]{
+                M.getPrestamo().getUsuario().getNombre(),
+                M.getPrestamo().getUsuario().getEdad(),
+                M.getPrestamo().getUsuario().getEmail(),
+                M.getPrestamo().getId_prestamos(),
+                M.getPrestamo().getActivo()
+                });
+            
+            }
+            
+        }else if(usuariosTipo.getRol().getTipo_rol().equalsIgnoreCase("Bibliotecario")){
+            
+            for (Multa M : Multabd) {
+                if(M.getPrestamo().isActivo()){
+                    modeloHistorial.addRow(new Object[]{
+                    M.getPrestamo().getUsuario().getNombre(),
+                    M.getPrestamo().getUsuario().getEdad(),
+                    M.getPrestamo().getUsuario().getEmail(),
+                    M.getPrestamo().getId_prestamos(),
+                    M.getPrestamo().getActivo()
+                    }); 
+                }
+            }
+        }else{
+            for (Multa M : Multabd) {
+                if(M.getPrestamo().getUsuario().getId_usuario()==usuariosTipo.getId_usuario()){
+                    modeloHistorial.addRow(new Object[]{
+                    M.getPrestamo().getUsuario().getNombre(),
+                    M.getPrestamo().getUsuario().getEdad(),
+                    M.getPrestamo().getUsuario().getEmail(),
+                    M.getPrestamo().getId_prestamos(),
+                    M.getPrestamo().getActivo()
+                    }); 
+                }
+            }
+        }
+        
+        Historial_tbl.setModel(modeloHistorial);
+        
+        /*Tabla Multa*/
+        DefaultTableModel modeloMulta=new DefaultTableModel();
+        modeloMulta.addColumn("Nombre");
+        modeloMulta.addColumn("Correo");
+        modeloMulta.addColumn("id_multa");
+        modeloMulta.addColumn("detalle");
+        modeloMulta.addColumn("Pago");
+        modeloMulta.addColumn("Fecha pago");
+        Multabd=Multad.listarDatos();
+        
+        if(usuariosTipo.getRol().getTipo_rol().equalsIgnoreCase("Administrador")){
+            
+            for (Multa M : Multabd) {
+                
+                if (M.getId_multa() != 0) { // O M.getId_multa() != null, según tu clase
+            modeloMulta.addRow(new Object[]{
+                M.getPrestamo().getUsuario().getNombre(),
+                M.getPrestamo().getUsuario().getEmail(),
+                M.getId_multa(),
+                M.getDetalle_multa(),
+                M.getEstado_pago(),
+                M.getFecha_pago()
+            });
+        }
+            }
+            
+        }else if(usuariosTipo.getRol().getTipo_rol().equalsIgnoreCase("Estudiante")){
+            
+            for (Multa M : Multabd) {
+                if(M.getPrestamo().getUsuario().getId_usuario()==usuariosTipo.getId_usuario()){
+                modeloMulta.addRow(new Object[]{
+                M.getPrestamo().getUsuario().getNombre(),
+                M.getPrestamo().getUsuario().getEmail(),
+                M.getId_multa(),
+                M.getDetalle_multa(),
+                M.getEstado_pago(),
+                M.getFecha_pago()
+                });
+                }
+            }   
+        }
+        
+        tbl_multas.setModel(modeloMulta);
     }
 
     /**
@@ -161,6 +376,11 @@ public class Menu_general extends javax.swing.JFrame {
         jPanel56 = new javax.swing.JPanel();
         jLabel54 = new javax.swing.JLabel();
         jLabel3 = new javax.swing.JLabel();
+        cerrar_pnl1 = new javax.swing.JPanel();
+        jLabel70 = new javax.swing.JLabel();
+        jPanel25 = new javax.swing.JPanel();
+        jLabel71 = new javax.swing.JLabel();
+        jLabel72 = new javax.swing.JLabel();
         jTabbedPane1 = new javax.swing.JTabbedPane();
         panelCambiante_ptbl = new javax.swing.JTabbedPane();
         jPanel3 = new javax.swing.JPanel();
@@ -182,37 +402,53 @@ public class Menu_general extends javax.swing.JFrame {
         jPanel5 = new javax.swing.JPanel();
         jLabel58 = new javax.swing.JLabel();
         jScrollPane2 = new javax.swing.JScrollPane();
-        jTable2 = new javax.swing.JTable();
-        Registro = new javax.swing.JButton();
-        jButton5 = new javax.swing.JButton();
-        jButton6 = new javax.swing.JButton();
+        Libros_tbl = new javax.swing.JTable();
+        Lregistro_btn = new javax.swing.JButton();
+        Leliminar_btn = new javax.swing.JButton();
+        Leditar_btn = new javax.swing.JButton();
+        jPanel13 = new javax.swing.JPanel();
+        jLabel65 = new javax.swing.JLabel();
+        jLabel69 = new javax.swing.JLabel();
+        txtTitulo = new javax.swing.JTextField();
+        btn_buscar = new javax.swing.JButton();
         jPanel6 = new javax.swing.JPanel();
         jLabel59 = new javax.swing.JLabel();
         jPanel10 = new javax.swing.JPanel();
         jLabel63 = new javax.swing.JLabel();
         jLabel64 = new javax.swing.JLabel();
-        jLabel65 = new javax.swing.JLabel();
+        PLisbn_txt = new javax.swing.JTextField();
+        PLtitulo_txt = new javax.swing.JTextField();
         jPanel11 = new javax.swing.JPanel();
         jLabel15 = new javax.swing.JLabel();
         jLabel55 = new javax.swing.JLabel();
         jLabel56 = new javax.swing.JLabel();
-        jButton4 = new javax.swing.JButton();
+        PUcodigo_txt = new javax.swing.JTextField();
+        PUnombre_txt = new javax.swing.JTextField();
+        PUedad_txt = new javax.swing.JTextField();
+        Psolicitar_btn = new javax.swing.JButton();
+        jScrollPane4 = new javax.swing.JScrollPane();
+        tbl_Prestamos = new javax.swing.JTable();
+        Pdevolver = new javax.swing.JButton();
         jPanel7 = new javax.swing.JPanel();
         jLabel60 = new javax.swing.JLabel();
         jPanel12 = new javax.swing.JPanel();
         jLabel66 = new javax.swing.JLabel();
         jLabel67 = new javax.swing.JLabel();
         jLabel68 = new javax.swing.JLabel();
-        jTextField1 = new javax.swing.JTextField();
-        jTextField2 = new javax.swing.JTextField();
-        jTextField3 = new javax.swing.JTextField();
-        jButton7 = new javax.swing.JButton();
+        Hedad_txt = new javax.swing.JTextField();
+        Hnombre_txt = new javax.swing.JTextField();
+        Hcorreo_txt = new javax.swing.JTextField();
+        HFiltrar_btn = new javax.swing.JButton();
         jScrollPane3 = new javax.swing.JScrollPane();
-        jTable3 = new javax.swing.JTable();
+        Historial_tbl = new javax.swing.JTable();
         jPanel8 = new javax.swing.JPanel();
         jLabel61 = new javax.swing.JLabel();
         jPanel9 = new javax.swing.JPanel();
         jLabel62 = new javax.swing.JLabel();
+        jScrollPane5 = new javax.swing.JScrollPane();
+        tbl_multas = new javax.swing.JTable();
+        btn_pagarMulta = new javax.swing.JButton();
+        jPanel14 = new javax.swing.JPanel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setBackground(new java.awt.Color(255, 255, 255));
@@ -388,7 +624,12 @@ public class Menu_general extends javax.swing.JFrame {
         jLabel8.setBackground(new java.awt.Color(255, 255, 255));
         jLabel8.setFont(new java.awt.Font("Arial Black", 0, 18)); // NOI18N
         jLabel8.setForeground(new java.awt.Color(204, 204, 204));
-        jLabel8.setText("Cerrar");
+        jLabel8.setText("Multas");
+        jLabel8.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                jLabel8MouseClicked(evt);
+            }
+        });
         cerrar_pnl.add(jLabel8, new org.netbeans.lib.awtextra.AbsoluteConstraints(70, 0, -1, 50));
 
         jPanel2.add(cerrar_pnl, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 470, 210, 50));
@@ -745,7 +986,40 @@ public class Menu_general extends javax.swing.JFrame {
 
         jPanel2.add(usarios_pnl, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 220, 210, 50));
 
-        jPanel1.add(jPanel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 210, 530));
+        cerrar_pnl1.setBackground(new java.awt.Color(153, 0, 0));
+        cerrar_pnl1.setBorder(new javax.swing.border.SoftBevelBorder(javax.swing.border.BevelBorder.RAISED));
+        cerrar_pnl1.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                cerrar_pnl1MouseClicked(evt);
+            }
+        });
+        cerrar_pnl1.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        jLabel70.setFont(new java.awt.Font("Arial Black", 0, 18)); // NOI18N
+        jLabel70.setForeground(new java.awt.Color(255, 255, 255));
+        jLabel70.setText("Yo");
+        cerrar_pnl1.add(jLabel70, new org.netbeans.lib.awtextra.AbsoluteConstraints(110, 280, -1, -1));
+
+        jPanel25.setBackground(new java.awt.Color(153, 0, 0));
+        jPanel25.setBorder(new javax.swing.border.SoftBevelBorder(javax.swing.border.BevelBorder.RAISED));
+        jPanel25.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        jLabel71.setFont(new java.awt.Font("Arial Black", 0, 18)); // NOI18N
+        jLabel71.setForeground(new java.awt.Color(255, 255, 255));
+        jLabel71.setText("Yo");
+        jPanel25.add(jLabel71, new org.netbeans.lib.awtextra.AbsoluteConstraints(110, 280, -1, -1));
+
+        cerrar_pnl1.add(jPanel25, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 470, 210, 50));
+
+        jLabel72.setBackground(new java.awt.Color(255, 255, 255));
+        jLabel72.setFont(new java.awt.Font("Arial Black", 0, 18)); // NOI18N
+        jLabel72.setForeground(new java.awt.Color(204, 204, 204));
+        jLabel72.setText("Cerrar");
+        cerrar_pnl1.add(jLabel72, new org.netbeans.lib.awtextra.AbsoluteConstraints(70, 0, -1, 50));
+
+        jPanel2.add(cerrar_pnl1, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 520, 210, 50));
+
+        jPanel1.add(jPanel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 210, 590));
         jPanel1.add(jTabbedPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, -1, -1));
 
         panelCambiante_ptbl.setBackground(new java.awt.Color(153, 153, 153));
@@ -808,7 +1082,7 @@ public class Menu_general extends javax.swing.JFrame {
         Usuarios_tbl.setSelectionForeground(new java.awt.Color(102, 102, 102));
         jScrollPane1.setViewportView(Usuarios_tbl);
 
-        jPanel4.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 80, 700, 260));
+        jPanel4.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 80, 890, 350));
 
         Uregistro_btn.setText("Registro");
         Uregistro_btn.addActionListener(new java.awt.event.ActionListener() {
@@ -816,7 +1090,7 @@ public class Menu_general extends javax.swing.JFrame {
                 Uregistro_btnActionPerformed(evt);
             }
         });
-        jPanel4.add(Uregistro_btn, new org.netbeans.lib.awtextra.AbsoluteConstraints(70, 370, 110, 40));
+        jPanel4.add(Uregistro_btn, new org.netbeans.lib.awtextra.AbsoluteConstraints(650, 460, 120, 60));
 
         Ueliminar_btn.setText("Eliminar");
         Ueliminar_btn.addActionListener(new java.awt.event.ActionListener() {
@@ -824,7 +1098,7 @@ public class Menu_general extends javax.swing.JFrame {
                 Ueliminar_btnActionPerformed(evt);
             }
         });
-        jPanel4.add(Ueliminar_btn, new org.netbeans.lib.awtextra.AbsoluteConstraints(470, 370, 120, 40));
+        jPanel4.add(Ueliminar_btn, new org.netbeans.lib.awtextra.AbsoluteConstraints(210, 460, 120, 60));
 
         Ueditar_btn.setText("Editar");
         Ueditar_btn.addActionListener(new java.awt.event.ActionListener() {
@@ -832,7 +1106,7 @@ public class Menu_general extends javax.swing.JFrame {
                 Ueditar_btnActionPerformed(evt);
             }
         });
-        jPanel4.add(Ueditar_btn, new org.netbeans.lib.awtextra.AbsoluteConstraints(270, 370, 110, 40));
+        jPanel4.add(Ueditar_btn, new org.netbeans.lib.awtextra.AbsoluteConstraints(430, 460, 120, 60));
 
         panelCambiante_ptbl.addTab("tab2", jPanel4);
 
@@ -842,7 +1116,7 @@ public class Menu_general extends javax.swing.JFrame {
         jLabel58.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Logo_utp_pequeño.png"))); // NOI18N
         jPanel5.add(jLabel58, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, 140, 50));
 
-        jTable2.setModel(new javax.swing.table.DefaultTableModel(
+        Libros_tbl.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
 
             },
@@ -850,28 +1124,61 @@ public class Menu_general extends javax.swing.JFrame {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
-        jScrollPane2.setViewportView(jTable2);
+        jScrollPane2.setViewportView(Libros_tbl);
 
-        jPanel5.add(jScrollPane2, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 80, 700, 260));
+        jPanel5.add(jScrollPane2, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 70, 890, 320));
 
-        Registro.setText("Registro");
-        Registro.addActionListener(new java.awt.event.ActionListener() {
+        Lregistro_btn.setText("Registro");
+        Lregistro_btn.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                RegistroActionPerformed(evt);
+                Lregistro_btnActionPerformed(evt);
             }
         });
-        Registro.addVetoableChangeListener(new java.beans.VetoableChangeListener() {
+        Lregistro_btn.addVetoableChangeListener(new java.beans.VetoableChangeListener() {
             public void vetoableChange(java.beans.PropertyChangeEvent evt)throws java.beans.PropertyVetoException {
-                RegistroVetoableChange(evt);
+                Lregistro_btnVetoableChange(evt);
             }
         });
-        jPanel5.add(Registro, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 380, 110, 40));
+        jPanel5.add(Lregistro_btn, new org.netbeans.lib.awtextra.AbsoluteConstraints(400, 450, 130, 60));
 
-        jButton5.setText("Eliminar");
-        jPanel5.add(jButton5, new org.netbeans.lib.awtextra.AbsoluteConstraints(500, 380, 110, 40));
+        Leliminar_btn.setText("Eliminar");
+        Leliminar_btn.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                Leliminar_btnActionPerformed(evt);
+            }
+        });
+        jPanel5.add(Leliminar_btn, new org.netbeans.lib.awtextra.AbsoluteConstraints(750, 450, 130, 60));
 
-        jButton6.setText("Editar");
-        jPanel5.add(jButton6, new org.netbeans.lib.awtextra.AbsoluteConstraints(290, 380, 110, 40));
+        Leditar_btn.setText("Editar");
+        Leditar_btn.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                Leditar_btnActionPerformed(evt);
+            }
+        });
+        jPanel5.add(Leditar_btn, new org.netbeans.lib.awtextra.AbsoluteConstraints(580, 450, 130, 60));
+
+        jPanel13.setBackground(new java.awt.Color(204, 204, 204));
+        jPanel13.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        jLabel65.setFont(new java.awt.Font("Dialog", 0, 18)); // NOI18N
+        jLabel65.setForeground(new java.awt.Color(0, 0, 0));
+        jLabel65.setText("Busqueda");
+        jPanel13.add(jLabel65, new org.netbeans.lib.awtextra.AbsoluteConstraints(110, 10, -1, -1));
+
+        jLabel69.setForeground(new java.awt.Color(0, 0, 0));
+        jLabel69.setText("Tituto:");
+        jPanel13.add(jLabel69, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 50, -1, -1));
+        jPanel13.add(txtTitulo, new org.netbeans.lib.awtextra.AbsoluteConstraints(70, 40, 200, 30));
+
+        btn_buscar.setText("Buscar");
+        btn_buscar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btn_buscarActionPerformed(evt);
+            }
+        });
+        jPanel13.add(btn_buscar, new org.netbeans.lib.awtextra.AbsoluteConstraints(90, 90, 110, 30));
+
+        jPanel5.add(jPanel13, new org.netbeans.lib.awtextra.AbsoluteConstraints(40, 410, 290, 140));
 
         panelCambiante_ptbl.addTab("tab3", jPanel5);
 
@@ -885,11 +1192,11 @@ public class Menu_general extends javax.swing.JFrame {
         jPanel10.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createEtchedBorder(), "Libro", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 12), new java.awt.Color(0, 0, 0))); // NOI18N
         jPanel10.setForeground(new java.awt.Color(255, 255, 255));
 
-        jLabel63.setText("ISBN");
+        jLabel63.setForeground(new java.awt.Color(0, 0, 0));
+        jLabel63.setText("ISBN:");
 
-        jLabel64.setText("Codigo");
-
-        jLabel65.setText("Nombre");
+        jLabel64.setForeground(new java.awt.Color(0, 0, 0));
+        jLabel64.setText("Titulo:");
 
         javax.swing.GroupLayout jPanel10Layout = new javax.swing.GroupLayout(jPanel10);
         jPanel10.setLayout(jPanel10Layout);
@@ -898,42 +1205,84 @@ public class Menu_general extends javax.swing.JFrame {
             .addGroup(jPanel10Layout.createSequentialGroup()
                 .addGap(17, 17, 17)
                 .addGroup(jPanel10Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel65)
-                    .addComponent(jLabel64)
-                    .addComponent(jLabel63))
-                .addContainerGap(216, Short.MAX_VALUE))
+                    .addComponent(jLabel63)
+                    .addComponent(jLabel64))
+                .addGap(15, 15, 15)
+                .addGroup(jPanel10Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addComponent(PLisbn_txt, javax.swing.GroupLayout.DEFAULT_SIZE, 147, Short.MAX_VALUE)
+                    .addComponent(PLtitulo_txt))
+                .addContainerGap(16, Short.MAX_VALUE))
         );
         jPanel10Layout.setVerticalGroup(
             jPanel10Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel10Layout.createSequentialGroup()
-                .addGap(18, 18, 18)
-                .addComponent(jLabel63)
-                .addGap(29, 29, 29)
-                .addComponent(jLabel64)
-                .addGap(33, 33, 33)
-                .addComponent(jLabel65)
-                .addContainerGap(108, Short.MAX_VALUE))
+                .addGap(10, 10, 10)
+                .addGroup(jPanel10Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel63)
+                    .addComponent(PLisbn_txt, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(jPanel10Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel64)
+                    .addComponent(PLtitulo_txt, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(62, Short.MAX_VALUE))
         );
 
-        jPanel6.add(jPanel10, new org.netbeans.lib.awtextra.AbsoluteConstraints(390, 80, 290, 260));
+        jPanel6.add(jPanel10, new org.netbeans.lib.awtextra.AbsoluteConstraints(470, 20, 240, 150));
 
         jPanel11.setBackground(new java.awt.Color(204, 204, 204));
         jPanel11.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createEtchedBorder(), "Usuario", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 12), new java.awt.Color(0, 0, 0))); // NOI18N
         jPanel11.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        jLabel15.setText("nombre");
-        jPanel11.add(jLabel15, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 80, -1, -1));
+        jLabel15.setForeground(new java.awt.Color(0, 0, 0));
+        jLabel15.setText("Nombre:");
+        jPanel11.add(jLabel15, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 60, -1, -1));
 
-        jLabel55.setText("Codigo");
-        jPanel11.add(jLabel55, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 40, -1, -1));
+        jLabel55.setForeground(new java.awt.Color(0, 0, 0));
+        jLabel55.setText("Codigo:");
+        jPanel11.add(jLabel55, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 30, -1, -1));
 
-        jLabel56.setText("edad");
-        jPanel11.add(jLabel56, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 120, -1, -1));
+        jLabel56.setForeground(new java.awt.Color(0, 0, 0));
+        jLabel56.setText("Edad:");
+        jPanel11.add(jLabel56, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 90, -1, -1));
 
-        jPanel6.add(jPanel11, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 80, 290, 260));
+        PUcodigo_txt.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                PUcodigo_txtActionPerformed(evt);
+            }
+        });
+        jPanel11.add(PUcodigo_txt, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 30, 130, -1));
+        jPanel11.add(PUnombre_txt, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 60, 130, -1));
+        jPanel11.add(PUedad_txt, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 90, 130, -1));
 
-        jButton4.setText("Solicitar");
-        jPanel6.add(jButton4, new org.netbeans.lib.awtextra.AbsoluteConstraints(290, 380, 140, 50));
+        jPanel6.add(jPanel11, new org.netbeans.lib.awtextra.AbsoluteConstraints(200, 20, 240, 150));
+
+        Psolicitar_btn.setText("Solicitar");
+        Psolicitar_btn.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                Psolicitar_btnActionPerformed(evt);
+            }
+        });
+        jPanel6.add(Psolicitar_btn, new org.netbeans.lib.awtextra.AbsoluteConstraints(740, 60, 140, 50));
+
+        tbl_Prestamos.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "Title 1", "Title 2", "Title 3", "Title 4"
+            }
+        ));
+        jScrollPane4.setViewportView(tbl_Prestamos);
+
+        jPanel6.add(jScrollPane4, new org.netbeans.lib.awtextra.AbsoluteConstraints(40, 180, 870, 250));
+
+        Pdevolver.setText("Devolver");
+        Pdevolver.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                PdevolverActionPerformed(evt);
+            }
+        });
+        jPanel6.add(Pdevolver, new org.netbeans.lib.awtextra.AbsoluteConstraints(420, 470, 140, 50));
 
         panelCambiante_ptbl.addTab("tab4", jPanel6);
 
@@ -945,32 +1294,32 @@ public class Menu_general extends javax.swing.JFrame {
 
         jLabel66.setText("Nombre:");
 
-        jLabel67.setText("Codigo:");
+        jLabel67.setText("Correo");
 
         jLabel68.setText("edad:");
 
-        jTextField1.addActionListener(new java.awt.event.ActionListener() {
+        Hedad_txt.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jTextField1ActionPerformed(evt);
+                Hedad_txtActionPerformed(evt);
             }
         });
 
-        jTextField2.addActionListener(new java.awt.event.ActionListener() {
+        Hnombre_txt.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jTextField2ActionPerformed(evt);
+                Hnombre_txtActionPerformed(evt);
             }
         });
 
-        jTextField3.addActionListener(new java.awt.event.ActionListener() {
+        Hcorreo_txt.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jTextField3ActionPerformed(evt);
+                Hcorreo_txtActionPerformed(evt);
             }
         });
 
-        jButton7.setText("Buscar");
-        jButton7.addActionListener(new java.awt.event.ActionListener() {
+        HFiltrar_btn.setText("Buscar");
+        HFiltrar_btn.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton7ActionPerformed(evt);
+                HFiltrar_btnActionPerformed(evt);
             }
         });
 
@@ -985,15 +1334,15 @@ public class Menu_general extends javax.swing.JFrame {
                     .addComponent(jLabel66))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(jPanel12Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jTextField2, javax.swing.GroupLayout.PREFERRED_SIZE, 115, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jTextField3, javax.swing.GroupLayout.PREFERRED_SIZE, 115, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(Hnombre_txt, javax.swing.GroupLayout.PREFERRED_SIZE, 115, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(Hcorreo_txt, javax.swing.GroupLayout.PREFERRED_SIZE, 115, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(40, 40, 40)
                 .addGroup(jPanel12Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(jPanel12Layout.createSequentialGroup()
                         .addComponent(jLabel68)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 115, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addComponent(jButton7, javax.swing.GroupLayout.PREFERRED_SIZE, 157, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addComponent(Hedad_txt, javax.swing.GroupLayout.PREFERRED_SIZE, 115, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(HFiltrar_btn, javax.swing.GroupLayout.PREFERRED_SIZE, 157, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap(32, Short.MAX_VALUE))
         );
         jPanel12Layout.setVerticalGroup(
@@ -1003,19 +1352,19 @@ public class Menu_general extends javax.swing.JFrame {
                 .addGroup(jPanel12Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel66)
                     .addComponent(jLabel68)
-                    .addComponent(jTextField2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(Hnombre_txt, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(Hedad_txt, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(13, 13, 13)
                 .addGroup(jPanel12Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel67)
-                    .addComponent(jTextField3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jButton7, javax.swing.GroupLayout.DEFAULT_SIZE, 45, Short.MAX_VALUE))
+                    .addComponent(Hcorreo_txt, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(HFiltrar_btn, javax.swing.GroupLayout.DEFAULT_SIZE, 45, Short.MAX_VALUE))
                 .addContainerGap(16, Short.MAX_VALUE))
         );
 
         jPanel7.add(jPanel12, new org.netbeans.lib.awtextra.AbsoluteConstraints(230, 20, 440, 120));
 
-        jTable3.setModel(new javax.swing.table.DefaultTableModel(
+        Historial_tbl.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
 
             },
@@ -1023,9 +1372,9 @@ public class Menu_general extends javax.swing.JFrame {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
-        jScrollPane3.setViewportView(jTable3);
+        jScrollPane3.setViewportView(Historial_tbl);
 
-        jPanel7.add(jScrollPane3, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 160, 680, 330));
+        jPanel7.add(jScrollPane3, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 160, 750, 380));
 
         panelCambiante_ptbl.addTab("tab5", jPanel7);
 
@@ -1043,15 +1392,52 @@ public class Menu_general extends javax.swing.JFrame {
         jLabel62.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Logo_utp_pequeño.png"))); // NOI18N
         jPanel9.add(jLabel62, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, 140, 50));
 
+        tbl_multas.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "Title 1", "Title 2", "Title 3", "Title 4"
+            }
+        ));
+        jScrollPane5.setViewportView(tbl_multas);
+
+        jPanel9.add(jScrollPane5, new org.netbeans.lib.awtextra.AbsoluteConstraints(40, 80, 880, 270));
+
+        btn_pagarMulta.setText("Pagar");
+        btn_pagarMulta.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btn_pagarMultaActionPerformed(evt);
+            }
+        });
+        jPanel9.add(btn_pagarMulta, new org.netbeans.lib.awtextra.AbsoluteConstraints(160, 390, 170, 70));
+
         panelCambiante_ptbl.addTab("tab7", jPanel9);
 
-        jPanel1.add(panelCambiante_ptbl, new org.netbeans.lib.awtextra.AbsoluteConstraints(210, 0, 740, 530));
+        jPanel14.setBackground(new java.awt.Color(255, 255, 255));
+
+        javax.swing.GroupLayout jPanel14Layout = new javax.swing.GroupLayout(jPanel14);
+        jPanel14.setLayout(jPanel14Layout);
+        jPanel14Layout.setHorizontalGroup(
+            jPanel14Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 948, Short.MAX_VALUE)
+        );
+        jPanel14Layout.setVerticalGroup(
+            jPanel14Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 564, Short.MAX_VALUE)
+        );
+
+        panelCambiante_ptbl.addTab("tab8", jPanel14);
+
+        jPanel1.add(panelCambiante_ptbl, new org.netbeans.lib.awtextra.AbsoluteConstraints(210, 0, 950, 590));
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jPanel1, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, 1161, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 0, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -1066,7 +1452,12 @@ public class Menu_general extends javax.swing.JFrame {
     }//GEN-LAST:event_yo_pnlMouseClicked
 
     private void usarios_pnlMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_usarios_pnlMouseClicked
-        panelCambiante_ptbl.setSelectedIndex(1);
+        if(usuariosTipo.getRol().getTipo_rol().equalsIgnoreCase("Administrador")){
+           panelCambiante_ptbl.setSelectedIndex(1); 
+        }else{
+            JOptionPane.showMessageDialog(null, "Solo para administradores", "Aviso",3);
+        }
+        
     }//GEN-LAST:event_usarios_pnlMouseClicked
 
     private void libros_pnlMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_libros_pnlMouseClicked
@@ -1074,7 +1465,13 @@ public class Menu_general extends javax.swing.JFrame {
     }//GEN-LAST:event_libros_pnlMouseClicked
 
     private void prestamos_pnlMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_prestamos_pnlMouseClicked
-        panelCambiante_ptbl.setSelectedIndex(3);
+        if(usuariosTipo.getRol().getTipo_rol().equalsIgnoreCase("Bibliotecario")){
+           panelCambiante_ptbl.setSelectedIndex(3);
+        }else{
+            JOptionPane.showMessageDialog(null, "Solo para bibliotecarios", "Aviso",3);
+        }
+        
+        
     }//GEN-LAST:event_prestamos_pnlMouseClicked
 
     private void historial_pnlMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_historial_pnlMouseClicked
@@ -1082,11 +1479,18 @@ public class Menu_general extends javax.swing.JFrame {
     }//GEN-LAST:event_historial_pnlMouseClicked
 
     private void reportes_pnlMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_reportes_pnlMouseClicked
-        panelCambiante_ptbl.setSelectedIndex(5);
+        if(usuariosTipo.getRol().getTipo_rol().equalsIgnoreCase("Administrador")){
+           panelCambiante_ptbl.setSelectedIndex(5);
+        }else{
+            JOptionPane.showMessageDialog(null, "Solo para administradores", "Aviso",3);
+        }
+        
     }//GEN-LAST:event_reportes_pnlMouseClicked
 
     private void cerrar_pnlMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_cerrar_pnlMouseClicked
         panelCambiante_ptbl.setSelectedIndex(6);
+        
+        
     }//GEN-LAST:event_cerrar_pnlMouseClicked
 
     private void Uregistro_btnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_Uregistro_btnActionPerformed
@@ -1096,13 +1500,14 @@ public class Menu_general extends javax.swing.JFrame {
         JTextField txtApellido = new JTextField(15);
         JTextField txtEdad = new JTextField(5);
         JTextField txtTelefono = new JTextField(15);
+        JTextField txtcontraseña = new JTextField(15);
         JTextField txtEmail = new JTextField(15);
         JTextField txtcodigo = new JTextField(15);
         JTextField txtCarrera = new JTextField(15);
         JTextField txtCiclo = new JTextField(5);
         
 
-        JPanel panel = new JPanel(new java.awt.GridLayout(6,2));
+        JPanel panel = new JPanel(new java.awt.GridLayout(7,2));
         
         panel.add(new JLabel("Nombre:"));
         panel.add(txtNombre);
@@ -1119,10 +1524,13 @@ public class Menu_general extends javax.swing.JFrame {
         panel.add(new JLabel("Email:"));
         panel.add(txtEmail);
         
+        panel.add(new JLabel("Contraseña:"));
+        panel.add(txtcontraseña);
+        
         panel.add(new JLabel("Rol:"));
         panel.add(txtRol);
         
-         int resultado = JOptionPane.showConfirmDialog(
+        int resultado = JOptionPane.showConfirmDialog(
                 null,
                 panel,
                 "Ingresar Datos",
@@ -1130,74 +1538,165 @@ public class Menu_general extends javax.swing.JFrame {
         );
          
           if (resultado == JOptionPane.OK_OPTION) {
-            String nombre = txtNombre.getText();
-            String apellido = txtApellido.getText();
-            int edad = Integer.parseInt(txtEdad.getText());
-            String telefono = txtTelefono.getText();
-            String email = txtEmail.getText();
-            int rol = Integer.parseInt(txtRol.getText());
-            Rol roltemp = encontrarrol(rol);
-            Usuario user= new Usuario(nombre, apellido, edad, telefono, email, roltemp);
-            Usuariod.crearDato(user);
+                String nombre = txtNombre.getText();
+                String apellido = txtApellido.getText();
+                int edad = Integer.parseInt(txtEdad.getText());
+                String telefono = txtTelefono.getText();
+                String email = txtEmail.getText();
+                String contra=txtcontraseña.getText();
+                boolean estado = true;
             
-            if(rol == 3){
-                 JPanel panel1 = new JPanel(new java.awt.GridLayout(3,2));
-                 
-                 panel1.add(new JLabel("Codigo"));
-                 panel1.add(txtcodigo);
-                 
-                 panel1.add(new JLabel("Carrera"));
-                 panel1.add(txtCarrera);
-                 
-                 panel1.add(new JLabel("Ciclo"));
-                 panel1.add(txtCiclo);
-                 
-                 
-                int resultado1 = JOptionPane.showConfirmDialog(
-                    null,
-                    panel1,
-                    "Ingresar Datos",
-                    JOptionPane.OK_CANCEL_OPTION
-                );
+                int rol = Integer.parseInt(txtRol.getText());
                 
-                if(resultado1 == JOptionPane.OK_OPTION){
-                    String Codigo = txtcodigo.getText();
-                    String Carrera = txtCarrera.getText();
-                    int Ciclo = Integer.parseInt(txtCiclo.getText());
-                    int id_newuser=Usuariod.buscarporNombre(nombre, apellido);
-                    Estudiante estudent= new Estudiante(Codigo, Carrera, Ciclo, id_newuser, nombre, apellido, edad, telefono, email, roltemp);
-                    Estudianted.crearDato(estudent);
+                /*validaciones*/
+                boolean esNombreValido = !nombre.isEmpty();
+                boolean esApellidoValido = !apellido.isEmpty();
+                boolean esEdadValida = edad >= 13;
+                boolean esTelefonoValido = !telefono.isEmpty();
+                boolean esEmailValido = !email.isEmpty();
+                boolean esContraValida = !contra.isEmpty();
+                boolean esRolValido = (rol >= 0 && rol <= 3);
+                
+               if(esNombreValido && esApellidoValido && esEdadValida && esTelefonoValido && 
+                    esEmailValido && esContraValida && esRolValido){
+                    Rol roltemp = encontrarrol(rol);
+                    Usuario user= new Usuario(nombre, apellido, edad, telefono, email, contra,estado, roltemp);
+                    Usuariod.crearDato(user);
+              
+                    if(rol == 3){
+                        JPanel panel1 = new JPanel(new java.awt.GridLayout(3,2));
+                 
+                        panel1.add(new JLabel("Codigo"));
+                        panel1.add(txtcodigo);
+                 
+                        panel1.add(new JLabel("Carrera"));
+                        panel1.add(txtCarrera);
+                 
+                        panel1.add(new JLabel("Ciclo"));
+                        panel1.add(txtCiclo);
+                 
+                 
+                        int resultado1 = JOptionPane.showConfirmDialog(
+                            null,
+                            panel1,
+                            "Ingresar Datos",
+                            JOptionPane.OK_CANCEL_OPTION
+                        );
+                
+                        if(resultado1 == JOptionPane.OK_OPTION){
+                            String Codigo = txtcodigo.getText();
+                            String Carrera = txtCarrera.getText();
+                            int Ciclo = Integer.parseInt(txtCiclo.getText());
+                       
+                            int id_newuser=Usuariod.buscarporNombre(nombre, apellido);
+                            Estudiante estudent= new Estudiante(Codigo, Carrera, Ciclo, id_newuser, nombre, apellido, edad, telefono, email, roltemp);
+                            Estudianted.crearDato(estudent);
+                        }   
+                    }
+                }else{
+                     JOptionPane.showMessageDialog(null,
+                    "Hubo un error pon los datos correctos","ERROR",2); 
                 }
-                
-            }
+            }    
             
-            JOptionPane.showMessageDialog(null,
-                    "Nombre: " + nombre +
-                    "\nApellido: " + apellido +
-                    "\nEdad: " + edad +
-                    "\nTelefono: " + telefono +
-                    "\nEmail: " + email);
-
-          }
-          reloadTable(modeloUsuario);
-          
+        reloadTable(modeloUsuario);     
     }//GEN-LAST:event_Uregistro_btnActionPerformed
     
     private void reloadTable( DefaultTableModel modelo){
         Usuariosbd=Usuariod.listarDatos();
         modelo.setRowCount(0);
         for (Usuario usuario : Usuariosbd) {
+            if(usuario.isActivo()){
             modelo.addRow(new Object[]{
             usuario.getId_usuario(),
             usuario.getRol().getId_rol(),
             usuario.getNombre(),
             usuario.getApellido(),
-            usuario.getEdad(),
+            usuario.getEdad() ,
             usuario.getTelefono(),
-            usuario.getEmail()
-            });
+            usuario.getEmail(),
+            usuario.getClave(),
+            usuario.getActivoString()
+            });  
+            }
+            
         }
     }
+    
+    private void reloadTableL( DefaultTableModel modelo){
+        LibroAutorbd=LibroAutord.listarDatos();
+        modelo.setRowCount(0);
+        for (LibroAutor LA : LibroAutorbd) {
+            if(LA.getLibro().isActivo()){
+                modelo.addRow(new Object[]{
+                LA.getLibro().getId_libros(),
+                LA.getLibro().getISBN(),
+                LA.getLibro().getTitulo(),
+                LA.getLibro().getCategoria().getNombre_categoria(),
+                LA.getAutor().getNombre()+" "+LA.getAutor().getApellido(),
+                LA.getAutor().getPais(),
+                LA.getLibro().getCantidad_disponible(),
+                LA.getLibro().getActivoString(),
+                });
+            }
+        }
+    }
+    
+    private void reloadTableDP( DefaultTableModel modelo){
+        DetallePrestamobd=DetallePrestamod.listarDatos();
+        modelo.setRowCount(0);
+        
+        for (DetallePrestamo DP : DetallePrestamobd) {
+            if(DP.getPrestamo().isActivo()){
+                modelo.addRow(new Object[]{
+                DP.getPrestamo().getUsuario().getNombre(),
+                DP.getLibro().getTitulo(),
+                DP.getLibro().getCategoria().getNombre_categoria(),
+                DP.getPrestamo().getId_prestamos(),
+                DP.getPrestamo().getFecha_limite(),
+                DP.getPrestamo().getActivo()
+                });
+            }
+        } 
+    }
+    
+    private void reloadTableM( DefaultTableModel modelo){
+        Multabd=Multad.listarDatos();
+        modelo.setRowCount(0);
+          if(usuariosTipo.getRol().getTipo_rol().equalsIgnoreCase("Administrador")){
+            
+            for (Multa M : Multabd) {
+                
+                if (M.getId_multa() != 0) { // O M.getId_multa() != null, según tu clase
+            modelo.addRow(new Object[]{
+                M.getPrestamo().getUsuario().getNombre(),
+                M.getPrestamo().getUsuario().getEmail(),
+                M.getId_multa(),
+                M.getDetalle_multa(),
+                M.getEstado_pago(),
+                M.getFecha_pago()
+            });
+        }
+            }
+            
+        }else if(usuariosTipo.getRol().getTipo_rol().equalsIgnoreCase("Estudiante")){
+            
+            for (Multa M : Multabd) {
+                if(M.getPrestamo().getUsuario().getId_usuario()==usuariosTipo.getId_usuario()){
+                modelo.addRow(new Object[]{
+                M.getPrestamo().getUsuario().getNombre(),
+                M.getPrestamo().getUsuario().getEmail(),
+                M.getId_multa(),
+                M.getDetalle_multa(),
+                M.getEstado_pago(),
+                M.getFecha_pago()
+                });
+                }
+            }   
+        }
+    }
+    
+    
     
     private Rol encontrarrol(int rolnum){
          for (Rol r : Rolbd) {
@@ -1218,29 +1717,194 @@ public class Menu_general extends javax.swing.JFrame {
        return null;
     }
     
-    
-    private void RegistroActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_RegistroActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_RegistroActionPerformed
+    private void Lregistro_btnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_Lregistro_btnActionPerformed
+        
+        if(usuariosTipo.getRol().getTipo_rol().equalsIgnoreCase("Administrador")){
+        DefaultTableModel modeloLibro = (DefaultTableModel) Libros_tbl.getModel();
+        
+        JTextField txtTitulo = new JTextField(15);
+        JTextField txtISBN = new JTextField(5);
+        List<Categoria>Cat= new LinkedList<>();
+        Cat=Categoriad.listarDatos();
+        JComboBox<Categoria>cbCategoria= new JComboBox<>();
+        for (Categoria categoria : Cat) {
+            cbCategoria.addItem(categoria);
+        }
+        
+        JTextField txtNombreA = new JTextField(15);
+        JTextField txtApellidoA = new JTextField(15);
+        JTextField txtPaisA = new JTextField(15);
+        JTextField txtcantidad = new JTextField(15);
+        
+        
+        
 
-    private void jTextField1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField1ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField1ActionPerformed
+        JPanel panel = new JPanel(new java.awt.GridLayout(9,2));
+        
+        
+        panel.add(new JLabel("Datos del Libro: "));
+        panel.add(new JLabel(" "));
+        
+        panel.add(new JLabel("Titulo: "));
+        panel.add(txtTitulo);
+        
+        panel.add(new JLabel("ISBN:"));
+        panel.add(txtISBN);
+        
+        panel.add(new JLabel("Categoria:"));
+        panel.add(cbCategoria);
+        
+        
+        panel.add(new JLabel("Datos del Autor: "));
+        panel.add(new JLabel(" "));
+        
+        panel.add(new JLabel("Nombre :"));
+        panel.add(txtNombreA);
+        
+        panel.add(new JLabel("Apellido:"));
+        panel.add(txtApellidoA);
+        
+        panel.add(new JLabel("Pais:"));
+        panel.add(txtPaisA);
+        
+        panel.add(new JLabel("Cantidad:"));
+        panel.add(txtcantidad);
+        
+         int resultado = JOptionPane.showConfirmDialog(
+                null,
+                panel,
+                "Ingresar Datos",
+                JOptionPane.OK_CANCEL_OPTION
+        );
+         
+          if (resultado == JOptionPane.OK_OPTION) {
+            String Titulo = txtTitulo.getText();
+            String ISBN = txtISBN.getText();
+            Categoria Categoria = (Categoria) cbCategoria.getSelectedItem();
+            String Nombre = txtNombreA.getText();
+            String Apellido = txtApellidoA.getText();
+            String pais = txtPaisA.getText();
+            
+            int cantidad = Integer.parseInt(txtcantidad.getText());
+            
+            if(!(Titulo.isEmpty() && ISBN.isEmpty() && Categoria.getNombre_categoria().isEmpty() && Nombre.isEmpty() && Apellido.isEmpty() && pais.isEmpty() && cantidad<0)){
+               Categoria c = new Categoria(Categoria.getId_categoria(), Categoria.getNombre_categoria(),true);
+            
+                Libro l = new Libro(ISBN, Titulo,cantidad,true ,c);
+                Librod.crearDato(l);
+                int Lid=Librod.buscarID(ISBN);
+            
+                Autor a = new Autor(Nombre, Apellido, pais,true);
+                int id=0;
+          
+                if(!(Autord.verificadorExistencia(Nombre, Apellido))){
+                    Autord.crearDato(a);
+                    id=Autord.buscarID(a);
+                
+                }else{
+                    id=Autord.buscarID(a);
+                }
+                
+                if(id>0){
+                    l.setId_libros(Lid);
+                     a.setId_autor(id); 
+                }
+               
+            
+                LibroAutor LA = new LibroAutor(l, a);
+                LibroAutord.crearDato(LA); 
+            }else{
+                JOptionPane.showMessageDialog(null, "Hubo algo mal ", "ERROR",2);
+            }
+            
+            
+            
+            JOptionPane.showMessageDialog(null,
+                    "Datos Registrados"+
+                    "\nInformacion:"+
+                    "\nTitulo: " + Titulo +
+                    "\nISBN: " + ISBN +
+                    "\nCategoria: " + Categoria +
+                    "\nNombre autor: " + Nombre +
+                    "\nApellido autor: " + Apellido +
+                    "\nPais autor: "+ pais+
+                    "\nCantidad: "+cantidad);
 
-    private void jTextField2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField2ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField2ActionPerformed
+          }
+          
+        reloadTableL(modeloLibro); 
 
-    private void jTextField3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField3ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField3ActionPerformed
+          
+        }else{
+             JOptionPane.showMessageDialog(null, "Solo para administradores", "Aviso",3);
+        }
+    }//GEN-LAST:event_Lregistro_btnActionPerformed
 
-    private void jButton7ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton7ActionPerformed
+    private void Hedad_txtActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_Hedad_txtActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jButton7ActionPerformed
+    }//GEN-LAST:event_Hedad_txtActionPerformed
+
+    private void Hnombre_txtActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_Hnombre_txtActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_Hnombre_txtActionPerformed
+
+    private void Hcorreo_txtActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_Hcorreo_txtActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_Hcorreo_txtActionPerformed
+
+    private void HFiltrar_btnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_HFiltrar_btnActionPerformed
+         if(!(usuariosTipo.getRol().getTipo_rol().equalsIgnoreCase("Estudiante"))){
+        
+       
+        if (Historial_tbl.getRowSorter() == null) {
+        Historial_tbl.setRowSorter(new TableRowSorter<>((DefaultTableModel) Historial_tbl.getModel()));
+        }
+       TableRowSorter<DefaultTableModel> sorter = (TableRowSorter<DefaultTableModel>) Historial_tbl.getRowSorter();
+
+        // 2. Obtener los textos de tus campos
+        String nombreBusqueda = Hnombre_txt.getText().toLowerCase();
+        String edadBusqueda = Hedad_txt.getText();
+        String correoBusqueda = Hcorreo_txt.getText().toLowerCase();
+
+        // 3. Crear la lista de filtros
+        List<RowFilter<Object, Object>> filtros = new ArrayList<>();
+
+        if (!nombreBusqueda.isEmpty()) {
+         // 0 es la columna Nombre
+        filtros.add(RowFilter.regexFilter("(?i)" + nombreBusqueda, 0)); 
+        }
+        
+        if (!edadBusqueda.isEmpty()) {
+        // 1 es la columna Edad
+        filtros.add(RowFilter.regexFilter(edadBusqueda, 1)); 
+        }
+        if (!correoBusqueda.isEmpty()) {
+        // 2 es la columna Correo
+        filtros.add(RowFilter.regexFilter("(?i)" + correoBusqueda, 2)); 
+        }
+
+        // 4. Aplicar los filtros
+        if (filtros.isEmpty()) {
+        sorter.setRowFilter(null);
+        } else {
+        sorter.setRowFilter(RowFilter.andFilter(filtros));
+        }
+        Hnombre_txt.setText("");
+        Hedad_txt.setText("");
+        Hcorreo_txt.setText("");
+        
+        }else{
+            JOptionPane.showMessageDialog(null, "Solo para Empleados", "Aviso",3);
+        }
+    }//GEN-LAST:event_HFiltrar_btnActionPerformed
 
     private void Ueditar_btnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_Ueditar_btnActionPerformed
+        
         DefaultTableModel modeloUsuario = (DefaultTableModel) Usuarios_tbl.getModel();
+        if(Usuarios_tbl.getSelectedRow()==-1){
+            JOptionPane.showMessageDialog(null, "Seleccion un elemento de la tabla porfavor :>", "ERROR",2);
+            return;
+        }
         int Id_old=(int) modeloUsuario.getValueAt(Usuarios_tbl.getSelectedRow(), 0);
         int Rol_old= (int) modeloUsuario.getValueAt(Usuarios_tbl.getSelectedRow(), 1);
         String Nombre_old=(String) modeloUsuario.getValueAt(Usuarios_tbl.getSelectedRow(), 2);
@@ -1248,6 +1912,9 @@ public class Menu_general extends javax.swing.JFrame {
         String Edad_old=String.valueOf((int) modeloUsuario.getValueAt(Usuarios_tbl.getSelectedRow(), 4));
         String Telefono_old=(String) modeloUsuario.getValueAt(Usuarios_tbl.getSelectedRow(), 5);
         String Email_old=(String) modeloUsuario.getValueAt(Usuarios_tbl.getSelectedRow(), 6);
+        String Contra_old=(String) modeloUsuario.getValueAt(Usuarios_tbl.getSelectedRow(), 7);
+        
+        
         
         
         JTextField txtNombre = new JTextField(Nombre_old);
@@ -1255,27 +1922,32 @@ public class Menu_general extends javax.swing.JFrame {
         JTextField txtEdad = new JTextField(Edad_old);
         JTextField txtTelefono = new JTextField(Telefono_old);
         JTextField txtEmail = new JTextField(Email_old);
+        JTextField txtContra = new JTextField(Contra_old);
+       
       
      
         
 
-        JPanel panel = new JPanel(new java.awt.GridLayout(5,2));
+        JPanel panelL = new JPanel(new java.awt.GridLayout(6,2));
      
    
-        panel.add(new JLabel("Nombre:"));
-        panel.add(txtNombre);
+        panelL.add(new JLabel("Nombre:"));
+        panelL.add(txtNombre);
         
-        panel.add(new JLabel("Apellido:"));
-        panel.add(txtApellido);
+        panelL.add(new JLabel("Apellido:"));
+        panelL.add(txtApellido);
         
-        panel.add(new JLabel("Edad:"));
-        panel.add(txtEdad);
+        panelL.add(new JLabel("Edad:"));
+        panelL.add(txtEdad);
         
-        panel.add(new JLabel("Telefono:"));
-        panel.add(txtTelefono);
+        panelL.add(new JLabel("Telefono:"));
+        panelL.add(txtTelefono);
         
-        panel.add(new JLabel("Email:"));
-        panel.add(txtEmail);
+        panelL.add(new JLabel("Email:"));
+        panelL.add(txtEmail);
+        
+        panelL.add(new JLabel("Contraseña:"));
+        panelL.add(txtContra);
         
        
         
@@ -1283,40 +1955,333 @@ public class Menu_general extends javax.swing.JFrame {
         
         int resultado = JOptionPane.showConfirmDialog(
                 null,
-                panel,
-                "Borre y edite los compos",
+                panelL,
+                "Borre y edite los campos",
                 JOptionPane.OK_CANCEL_OPTION
         );
          
           if (resultado == JOptionPane.OK_OPTION) {
-            String nombre = txtNombre.getText();
-            String apellido = txtApellido.getText();
-            int edad = Integer.parseInt(txtEdad.getText());
-            String telefono = txtTelefono.getText();
-            String email = txtEmail.getText();
-            
-            Rol roltemp = encontrarrol(Rol_old);
-            Usuario user= new Usuario(Id_old, nombre, apellido, edad, telefono, email, roltemp);
-            Usuariod.actualizarDato(user);
-            
+                String nombre = txtNombre.getText();
+                String apellido = txtApellido.getText();
+                int edad = Integer.parseInt(txtEdad.getText());
+                String telefono = txtTelefono.getText();
+                String email = txtEmail.getText();
+                String contra = txtContra.getText();
+                Rol roltemp = encontrarrol(Rol_old);
+                if(!(nombre.isEmpty() && apellido.isEmpty() && edad<13 && telefono.isEmpty() && email.isEmpty() && contra.isEmpty())){
+                  Usuario user= new Usuario(nombre, apellido, edad, telefono, email, contra, true, roltemp);
+                 user.setId_usuario(Id_old);
+                  Usuariod.actualizarDato(user);
+                }else{
+                    JOptionPane.showMessageDialog(null, "Hubo un Error", "ERROR",2);
+                }
           }
           reloadTable(modeloUsuario);
     }//GEN-LAST:event_Ueditar_btnActionPerformed
 
-    private void RegistroVetoableChange(java.beans.PropertyChangeEvent evt)throws java.beans.PropertyVetoException {//GEN-FIRST:event_RegistroVetoableChange
-        // TODO add your handling code here:
-    }//GEN-LAST:event_RegistroVetoableChange
+    private void Lregistro_btnVetoableChange(java.beans.PropertyChangeEvent evt)throws java.beans.PropertyVetoException {//GEN-FIRST:event_Lregistro_btnVetoableChange
+        
+    }//GEN-LAST:event_Lregistro_btnVetoableChange
 
     private void Ueliminar_btnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_Ueliminar_btnActionPerformed
-         DefaultTableModel modeloUsuario = (DefaultTableModel) Usuarios_tbl.getModel();
-         int id=(int)modeloUsuario.getValueAt(Usuarios_tbl.getSelectedRow(), 0);
          
-         int id_user= Estudianted.buscarporNombre(id);
-         Estudianted.eliminarDato(id_user);
+        DefaultTableModel modeloUsuario = (DefaultTableModel) Usuarios_tbl.getModel();
+        if(Usuarios_tbl.getSelectedRow()==-1){
+            JOptionPane.showMessageDialog(null, "Seleccion un elemento de la tabla porfavor :>", "ERROR",2);
+            return;
+        }
+         int id=(int)modeloUsuario.getValueAt(Usuarios_tbl.getSelectedRow(), 0);
          Usuariod.eliminarDato(id);
          reloadTable(modeloUsuario);
     }//GEN-LAST:event_Ueliminar_btnActionPerformed
 
+    private void Leditar_btnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_Leditar_btnActionPerformed
+       if(usuariosTipo.getRol().getTipo_rol().equalsIgnoreCase("Administrador")){
+           if(Libros_tbl.getSelectedRow()==-1){
+            JOptionPane.showMessageDialog(null, "Seleccion un elemento de la tabla porfavor :>", "ERROR",2);
+            return;
+            }
+        DefaultTableModel modeloLibro = (DefaultTableModel) Libros_tbl.getModel();
+        int id_libro_old = (int) modeloLibro.getValueAt(Libros_tbl.getSelectedRow(), 0);
+        String ISBN = (String) modeloLibro.getValueAt(Libros_tbl.getSelectedRow(), 1);
+        String Titulo = (String) modeloLibro.getValueAt(Libros_tbl.getSelectedRow(), 2);
+        String[] nombrecompleto=((String) modeloLibro.getValueAt(Libros_tbl.getSelectedRow(), 4)).split(" ");
+        String nombre = nombrecompleto[0];
+        String apellido= nombrecompleto[1];
+        String pais =(String) modeloLibro.getValueAt(Libros_tbl.getSelectedRow(), 5);
+        int cantidad = (Integer) modeloLibro.getValueAt(Libros_tbl.getSelectedRow(), 6);
+        List<Categoria>Cat= new LinkedList<>();
+        Cat=Categoriad.listarDatos();
+        JComboBox<Categoria>cbCategoria= new JComboBox<>();
+        for (Categoria categoria : Cat) {
+            cbCategoria.addItem(categoria);
+        }
+       
+        JTextField txtTitulo = new JTextField(Titulo);
+        JTextField txtISBN = new JTextField(ISBN);
+        
+        JTextField txtnomnbre = new JTextField(nombre);
+        JTextField txtapellido = new JTextField(apellido);
+        JTextField txtpais = new JTextField(pais);
+        JTextField txtcantidad = new JTextField(cantidad);
+        
+                
+        JPanel panel = new JPanel(new java.awt.GridLayout(10,2));
+        
+         panel.add(new JLabel("Datos del Libro: "));
+         panel.add(new JLabel(" "));
+        
+         panel.add(new JLabel("Titulo: "));
+         panel.add(txtTitulo);
+        
+         panel.add(new JLabel("ISBN:"));
+         panel.add(txtISBN);
+        
+         panel.add(new JLabel("Categoria:"));
+         panel.add(cbCategoria);
+         
+         panel.add(new JLabel("Cantidad:"));
+         panel.add(txtcantidad);
+        
+         panel.add(new JLabel("Datos del Autor: "));
+         panel.add(new JLabel(" "));
+        
+         panel.add(new JLabel("Nombre :"));
+         panel.add(txtnomnbre);
+        
+         panel.add(new JLabel("Apellido:"));
+         panel.add(txtapellido);
+        
+         panel.add(new JLabel("Pais:"));
+         panel.add(txtpais);
+         
+         
+        
+        int resultado = JOptionPane.showConfirmDialog(
+                null,
+                panel,
+                "Edite de los campos deseados",
+                JOptionPane.OK_CANCEL_OPTION
+        );
+        
+        if(resultado==JOptionPane.OK_OPTION){
+            
+            String titulo = txtTitulo.getText();
+            String isbn = txtISBN.getText();
+            Categoria Categoria = (Categoria) cbCategoria.getSelectedItem();
+            String Nombre = txtnomnbre.getText();
+            String Apellido = txtapellido.getText();
+            String Pais = txtpais.getText();
+            int cant = Integer.parseInt(txtcantidad.getText());
+            if(!(titulo.isEmpty() && isbn.isEmpty() && Categoria.getNombre_categoria().isEmpty() && Nombre.isEmpty() && Apellido.isEmpty() && Pais.isEmpty())){
+                 Libro l = new Libro(id_libro_old,isbn, titulo,cant,true, Categoria);
+                 Librod.actualizarDato(l);
+            
+                 Autor a = new Autor(Nombre, Apellido, Pais,true);
+                 a.setId_autor(Autord.buscarID(a));
+                 Autord.actualizarDato(a);
+                
+                 LibroAutor LA = new LibroAutor(l, a);
+                 LibroAutord.actualizarDato(LA);
+            }
+           
+            
+            JOptionPane.showMessageDialog(null,"Datos editados"+
+                    "\nInformacion: "+
+                    "\nTitulo: " + titulo +
+                    "\nISBN: " + isbn +
+                    "\nCategoria: " + Categoria +
+                    "\nNombre autor: " + Nombre +
+                    "\nApellido autor: " + Apellido +
+                    "\nPais autor: "+ Pais);
+            
+        }
+        
+         reloadTableL(modeloLibro);  
+       }else{
+           JOptionPane.showMessageDialog(null, "Solo para administradores", "Aviso",3);
+       }
+        
+    }//GEN-LAST:event_Leditar_btnActionPerformed
+
+    private void Leliminar_btnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_Leliminar_btnActionPerformed
+       
+        if(usuariosTipo.getRol().getTipo_rol().equalsIgnoreCase("Administrador")){
+            if(Libros_tbl.getSelectedRow()==-1){
+               JOptionPane.showMessageDialog(null, "Seleccion un elemento de la tabla porfavor :>", "ERROR",2);
+               return; 
+            }
+        DefaultTableModel modeloLibro = (DefaultTableModel) Libros_tbl.getModel();
+
+        int id_libro_old = (int) modeloLibro.getValueAt(Libros_tbl.getSelectedRow(), 0);
+        Librod.eliminarDato(id_libro_old);
+            
+         reloadTableL(modeloLibro);  
+         
+       }else{
+         JOptionPane.showMessageDialog(null, "Solo para administradores", "Aviso",3);
+       }
+          
+    }//GEN-LAST:event_Leliminar_btnActionPerformed
+
+    private void Psolicitar_btnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_Psolicitar_btnActionPerformed
+       DefaultTableModel modeloPrestamo = (DefaultTableModel) tbl_Prestamos.getModel();
+        String codigo = PUcodigo_txt.getText();
+       String nombre= PUnombre_txt.getText();
+       int edad= Integer.parseInt(PUedad_txt.getText());
+       String isbn = PLisbn_txt.getText();
+       String titulo=PLtitulo_txt.getText();
+       int numerodeDias=8;
+       
+       if(!(codigo.isEmpty() && nombre.isEmpty() && edad<13)){
+            int idUser=Estudianted.buscaridUserporCodigo(codigo);
+            System.out.println("id de usuario:"+idUser);
+       
+            Usuario U = Usuariod.buscarporID(idUser);
+       
+            LocalDate fecha_inicio= LocalDate.now();
+            LocalDate fecha_limite = fecha_inicio.plusDays(numerodeDias);
+            Prestamo P = new Prestamo(fecha_inicio, fecha_limite, null, true, U);
+            Prestamod.crearDato(P);
+       
+            int id_prestamo=Prestamod.obtenerUltimoIdPrestamo();
+            P.setId_prestamos(id_prestamo);
+       
+            int id_libro=Librod.buscarID(isbn);
+            Libro L = Librod.buscarporID(id_libro);
+       
+            DetallePrestamo DP = new DetallePrestamo(L, P); 
+            DetallePrestamod.crearDato(DP);
+        }
+        reloadTableDP(modeloPrestamo);
+    }//GEN-LAST:event_Psolicitar_btnActionPerformed
+
+    private void PUcodigo_txtActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_PUcodigo_txtActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_PUcodigo_txtActionPerformed
+
+    private void PdevolverActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_PdevolverActionPerformed
+       
+        DefaultTableModel modeloPrestamo = (DefaultTableModel) tbl_Prestamos.getModel();
+
+            if(tbl_Prestamos.getSelectedRow()==-1){
+               JOptionPane.showMessageDialog(null, "Seleccion un elemento de la tabla porfavor :>", "ERROR",2);
+               return; 
+            }
+            
+            int idPrestamo = (int) modeloPrestamo.getValueAt(tbl_Prestamos.getSelectedRow(), 3);
+
+            // 2. Crear un objeto préstamo temporal solo para asociarlo a la multa
+            Prestamo prestamoRef = new Prestamo();
+            prestamoRef.setId_prestamos(idPrestamo);
+
+            LocalDate fechaLimite = (LocalDate) modeloPrestamo.getValueAt(tbl_Prestamos.getSelectedRow(), 4);
+            LocalDate hoy = LocalDate.now();
+
+            // 3. Si hay retraso, crear la multa correctamente
+            if (hoy.isAfter(fechaLimite)) {
+                double montoMulta = 50.00;
+                // Pasamos 'prestamoRef' en lugar de 'null'
+                Multa nuevaMulta = new Multa(montoMulta, "Retraso", false, hoy, prestamoRef);
+    
+                Multad.crearDato(nuevaMulta); 
+                JOptionPane.showMessageDialog(null, "Préstamo entregado tarde. Se generó multa.");
+            }
+
+            // 4. Ejecutar la actualización (devolución)
+            Prestamod.eliminarDato(idPrestamo);
+            reloadTableDP(modeloPrestamo);
+       
+    }//GEN-LAST:event_PdevolverActionPerformed
+
+    private void cerrar_pnl1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_cerrar_pnl1MouseClicked
+        panelCambiante_ptbl.setSelectedIndex(7);
+        int opcion= JOptionPane.showConfirmDialog(this, 
+                "Estas seguro que deseas cerrar sesión",
+                "Confirmar salida",
+                JOptionPane.YES_NO_OPTION,JOptionPane.QUESTION_MESSAGE);
+        if(opcion == JOptionPane.YES_OPTION){
+            for(java.awt.Window window : java.awt.Window.getWindows()){
+                window.dispose();
+            }
+        }else{
+            panelCambiante_ptbl.setSelectedIndex(0);
+        }
+    }//GEN-LAST:event_cerrar_pnl1MouseClicked
+
+    private void jLabel8MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel8MouseClicked
+        panelCambiante_ptbl.setSelectedIndex(6);
+        
+    }//GEN-LAST:event_jLabel8MouseClicked
+
+    private void btn_buscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_buscarActionPerformed
+       // Limpiar la tabla antes de buscar
+        DefaultTableModel modelo = (DefaultTableModel) Libros_tbl.getModel();
+        modelo.setRowCount(0); 
+
+        // Llamar al método recursivo
+        String busqueda = txtTitulo.getText().trim();
+        buscarRecursivo(LibroAutorbd, busqueda, 0, modelo);
+    }//GEN-LAST:event_btn_buscarActionPerformed
+
+    private void btn_pagarMultaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_pagarMultaActionPerformed
+        DefaultTableModel modelo = (DefaultTableModel) tbl_multas.getModel();
+        
+        int filaSeleccionada = tbl_multas.getSelectedRow();
+    
+        if (filaSeleccionada != -1) {
+     
+            int idMulta = (int) tbl_multas.getValueAt(filaSeleccionada, 2);
+        
+      
+            boolean estadoActual = (boolean) tbl_multas.getValueAt(filaSeleccionada,4);
+        
+            if (estadoActual) {
+                JOptionPane.showMessageDialog(null, "Esta multa ya está pagada.");
+                return;
+            }
+
+           
+            Multa m = new Multa();
+            m.setId_multa(idMulta);
+            m.setEstado_pago(true);
+            m.setDetalle_multa("sin multa");
+            m.setFecha_pago(LocalDate.now()); 
+
+      
+            Multad.actualizarDato(m);
+        
+        
+            reloadTableM(modelo);
+            JOptionPane.showMessageDialog(null, "Pago registrado con éxito.");
+        
+        } else {
+            JOptionPane.showMessageDialog(null, "Seleccione una fila primero.");
+        }
+    }//GEN-LAST:event_btn_pagarMultaActionPerformed
+
+    private void buscarRecursivo(List<LibroAutor> lista, String busqueda, int index, DefaultTableModel modelo) {
+   
+        if (index >= lista.size()) return;
+
+        LibroAutor la = lista.get(index);
+   
+        if (la.getLibro().getTitulo().toLowerCase().contains(busqueda.toLowerCase())) {
+            modelo.addRow(new Object[]{
+                la.getLibro().getId_libros(),
+                la.getLibro().getISBN(),
+                la.getLibro().getTitulo(),
+                la.getLibro().getCategoria().getNombre_categoria(),
+                la.getAutor().getNombre() + " " + la.getAutor().getApellido(),
+                la.getAutor().getPais(),
+                la.getLibro().getCantidad_disponible(),
+                la.getLibro().getActivoString()
+            });
+        }
+        
+        buscarRecursivo(lista, busqueda, index + 1, modelo);
+        
+    }
     /**
      * @param args the command line arguments
      */
@@ -1353,18 +2318,32 @@ public class Menu_general extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton Registro;
+    private javax.swing.JButton HFiltrar_btn;
+    private javax.swing.JTextField Hcorreo_txt;
+    private javax.swing.JTextField Hedad_txt;
+    private javax.swing.JTable Historial_tbl;
+    private javax.swing.JTextField Hnombre_txt;
+    private javax.swing.JButton Leditar_btn;
+    private javax.swing.JButton Leliminar_btn;
+    private javax.swing.JTable Libros_tbl;
+    private javax.swing.JButton Lregistro_btn;
+    private javax.swing.JTextField PLisbn_txt;
+    private javax.swing.JTextField PLtitulo_txt;
+    private javax.swing.JTextField PUcodigo_txt;
+    private javax.swing.JTextField PUedad_txt;
+    private javax.swing.JTextField PUnombre_txt;
+    private javax.swing.JButton Pdevolver;
+    private javax.swing.JButton Psolicitar_btn;
     private javax.swing.JButton Ueditar_btn;
     private javax.swing.JButton Ueliminar_btn;
     private javax.swing.JButton Uregistro_btn;
     private javax.swing.JTable Usuarios_tbl;
+    private javax.swing.JButton btn_buscar;
+    private javax.swing.JButton btn_pagarMulta;
     private javax.swing.JLabel cargoUser_lbl;
     private javax.swing.JPanel cerrar_pnl;
+    private javax.swing.JPanel cerrar_pnl1;
     private javax.swing.JPanel historial_pnl;
-    private javax.swing.JButton jButton4;
-    private javax.swing.JButton jButton5;
-    private javax.swing.JButton jButton6;
-    private javax.swing.JButton jButton7;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel11;
@@ -1430,19 +2409,26 @@ public class Menu_general extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel66;
     private javax.swing.JLabel jLabel67;
     private javax.swing.JLabel jLabel68;
+    private javax.swing.JLabel jLabel69;
     private javax.swing.JLabel jLabel7;
+    private javax.swing.JLabel jLabel70;
+    private javax.swing.JLabel jLabel71;
+    private javax.swing.JLabel jLabel72;
     private javax.swing.JLabel jLabel8;
     private javax.swing.JLabel jLabel9;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel10;
     private javax.swing.JPanel jPanel11;
     private javax.swing.JPanel jPanel12;
+    private javax.swing.JPanel jPanel13;
+    private javax.swing.JPanel jPanel14;
     private javax.swing.JPanel jPanel18;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel20;
     private javax.swing.JPanel jPanel22;
     private javax.swing.JPanel jPanel23;
     private javax.swing.JPanel jPanel24;
+    private javax.swing.JPanel jPanel25;
     private javax.swing.JPanel jPanel26;
     private javax.swing.JPanel jPanel27;
     private javax.swing.JPanel jPanel28;
@@ -1481,17 +2467,17 @@ public class Menu_general extends javax.swing.JFrame {
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JScrollPane jScrollPane3;
+    private javax.swing.JScrollPane jScrollPane4;
+    private javax.swing.JScrollPane jScrollPane5;
     private javax.swing.JTabbedPane jTabbedPane1;
-    private javax.swing.JTable jTable2;
-    private javax.swing.JTable jTable3;
-    private javax.swing.JTextField jTextField1;
-    private javax.swing.JTextField jTextField2;
-    private javax.swing.JTextField jTextField3;
     private javax.swing.JPanel libros_pnl;
     private javax.swing.JLabel nombreUser_lbl;
     private javax.swing.JTabbedPane panelCambiante_ptbl;
     private javax.swing.JPanel prestamos_pnl;
     private javax.swing.JPanel reportes_pnl;
+    private javax.swing.JTable tbl_Prestamos;
+    private javax.swing.JTable tbl_multas;
+    private javax.swing.JTextField txtTitulo;
     private javax.swing.JLabel udadUser_lbl;
     private javax.swing.JPanel usarios_pnl;
     private javax.swing.JPanel yo_pnl;

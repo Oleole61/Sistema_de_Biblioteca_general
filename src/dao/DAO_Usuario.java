@@ -30,21 +30,21 @@ public class DAO_Usuario implements Crud_Generico<Usuario> {
     
     @Override
     public void crearDato(Usuario obj) {
-        String sql ="INSERT INTO USUARIOS (id_rol,nombre,apellido,edad,telefono,email) VALUES(?,?,?,?,?,?)";
-        try (PreparedStatement ps = conexion.prepareStatement(sql))
-        {
+    // Se agregaron 'password' y 'activo'
+        String sql = "INSERT INTO USUARIOS (id_rol, nombre, apellido, edad, telefono, email, clave, activo) VALUES(?,?,?,?,?,?,?,?)";
+        try (PreparedStatement ps = conexion.prepareStatement(sql)) {
             ps.setInt(1, obj.getRol().getId_rol());
-            ps.setString(2,obj.getNombre());
-            ps.setString(3,obj.getApellido());
-            ps.setInt(4,obj.getEdad());
-            ps.setString(5,obj.getTelefono());
-            ps.setString(6,obj.getEmail());
+            ps.setString(2, obj.getNombre());
+            ps.setString(3, obj.getApellido());
+            ps.setInt(4, obj.getEdad());
+            ps.setString(5, obj.getTelefono());
+            ps.setString(6, obj.getEmail());
+            ps.setString(7, obj.getClave()); // Asegúrate que tu modelo tenga getClave()
+            ps.setBoolean(8, true);         // Usuario nuevo siempre activo
             ps.executeUpdate();
-            
-           
-        }catch(SQLException e){
-                e.printStackTrace();
-       }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
     }
 
     @Override
@@ -71,7 +71,10 @@ public class DAO_Usuario implements Crud_Generico<Usuario> {
 
     @Override
     public void eliminarDato(int id) {
-        String sql= "DELETE FROM USUARIOS WHERE id_usuario = ?";
+        String sql= """
+                   UPDATE USUARIOS SET activo = FALSE 
+                   WHERE id_usuario = ?
+                   """;
         try(PreparedStatement ps = conexion.prepareStatement(sql)) {
             ps.setInt(1, id);
             int filas = ps.executeUpdate();
@@ -91,6 +94,8 @@ public class DAO_Usuario implements Crud_Generico<Usuario> {
                             u.edad,
                             u.telefono,
                             u.email,
+                            u.clave,
+                            u.activo,
                             r.id_rol,
                             r.tipo_rol
                             FROM USUARIOS u
@@ -112,7 +117,9 @@ public class DAO_Usuario implements Crud_Generico<Usuario> {
                         rs.getString("apellido"), 
                         rs.getInt("edad"), 
                         rs.getString("telefono"), 
-                        rs.getString("email"), 
+                        rs.getString("email"),
+                        rs.getString("clave"),
+                        rs.getBoolean("activo"),
                         r);
                         
               
@@ -137,6 +144,8 @@ public class DAO_Usuario implements Crud_Generico<Usuario> {
                             u.edad,
                             u.telefono,
                             u.email,
+                            u.clave,
+                            u.activo,
                             r.id_rol,
                             r.tipo_rol
                             FROM USUARIOS u
@@ -160,7 +169,9 @@ public class DAO_Usuario implements Crud_Generico<Usuario> {
                         rs.getString("apellido"), 
                         rs.getInt("edad"), 
                         rs.getString("telefono"), 
-                        rs.getString("email"), 
+                        rs.getString("email"),
+                        rs.getString("clave"),
+                        rs.getBoolean("activo"),
                         r);
             }  
         } catch (SQLException e) {
@@ -194,5 +205,33 @@ public class DAO_Usuario implements Crud_Generico<Usuario> {
         }
         return id;
     }
+    
+    public int buscarporCorreo(String correo) {
+      
+         int id=0;
+         String sql =  """
+                       SELECT 
+                            id_usuario
+                            FROM USUARIOS 
+                            WHERE email = ?
+                            """;
+       
+        try(PreparedStatement ps = conexion.prepareStatement(sql)){
+            
+            ps.setString(1, correo);
+            
+            
+             ResultSet rs = ps.executeQuery();
+             
+            if(rs.next()) {  
+               id = rs.getInt("id_usuario");
+            }  
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return id;
+    }
+    
+    
     
 }

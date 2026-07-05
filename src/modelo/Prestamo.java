@@ -15,21 +15,28 @@ public class Prestamo {
     private LocalDate fecha_inicio;
     private LocalDate fecha_limite;
     private LocalDate fecha_regreso;
+    private boolean activo;
     private Usuario usuario;
 
-    public Prestamo(int id_prestamos, LocalDate fecha_inicio, LocalDate fecha_limite, LocalDate fecha_regreso, Usuario usuario) {
+    public Prestamo() {
+    }
+    
+
+    public Prestamo(int id_prestamos, LocalDate fecha_inicio, LocalDate fecha_limite, LocalDate fecha_regreso, boolean activo, Usuario usuario) {
         this.id_prestamos = id_prestamos;
         this.fecha_inicio = fecha_inicio;
         this.fecha_limite = fecha_limite;
         this.fecha_regreso = fecha_regreso;
+        this.activo = activo;
         this.usuario = usuario;
     }
-    
-    public Prestamo(LocalDate fecha_inicio, LocalDate fecha_limite, LocalDate fecha_regreso, Usuario usuario) {
-        
+
+    public Prestamo( LocalDate fecha_inicio, LocalDate fecha_limite, LocalDate fecha_regreso, boolean activo, Usuario usuario) {
+       
         this.fecha_inicio = fecha_inicio;
         this.fecha_limite = fecha_limite;
         this.fecha_regreso = fecha_regreso;
+        this.activo = activo;
         this.usuario = usuario;
     }
 
@@ -63,6 +70,22 @@ public class Prestamo {
 
     public void setFecha_regreso(LocalDate fecha_regreso) {
         this.fecha_regreso = fecha_regreso;
+    }
+
+    public boolean isActivo() {
+        return activo;
+    }
+
+    public void setActivo(boolean activo) {
+        this.activo = activo;
+    }
+    
+    public String getActivo(){
+        if(activo){
+            return "Activo";
+        }else{
+            return "Inactivo";
+        }
     }
 
     public Usuario getUsuario() {

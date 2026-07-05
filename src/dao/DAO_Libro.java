@@ -26,18 +26,20 @@ import java.util.List;
 public class DAO_Libro implements Crud_Generico<Libro>{
     private Connection conexion;
 
-    public DAO_Libro(Connection conexion) {
+    public DAO_Libro() {
         this.conexion = CONEXIONPG.getInstancia().getConexion();
     }
     
     @Override
     public void crearDato(Libro obj) {
-    String sql ="INSERT INTO LIRBROS (ISBN,titulo,id_categoria) VALUES(?,?,?)";
+    String sql ="INSERT INTO LIBROS (ISBN,titulo,id_categoria,cantidad_disponible,activo) VALUES(?,?,?,?,?)";
         try (PreparedStatement ps = conexion.prepareStatement(sql))
         {
             ps.setString(1, obj.getISBN());
             ps.setString(2,obj.getTitulo());
             ps.setInt(3,obj.getCategoria().getId_categoria());
+            ps.setInt(4,obj.getCantidad_disponible());
+            ps.setBoolean(5,obj.isActivo());
             
             ps.executeUpdate();
             
@@ -51,14 +53,17 @@ public class DAO_Libro implements Crud_Generico<Libro>{
     public void actualizarDato(Libro obj) {
         
         String sql="""
-                   UPDATE LIBROS SET titulo = ? 
+                   UPDATE LIBROS SET titulo = ?, ISBN = ?, ID_CATEGORIA = ?, cantidad_disponible = ?
                    WHERE id_libro = ?
                    """;
         
         try(PreparedStatement ps= conexion.prepareStatement(sql)) {
             
                ps.setString(1,obj.getTitulo() );
-               ps.setInt(2,obj.getId_libros());
+               ps.setString(2,obj.getISBN());
+               ps.setInt(3,obj.getCategoria().getId_categoria());
+               ps.setInt(4,obj.getCantidad_disponible());
+               ps.setInt(5,obj.getId_libros());
             
             ps.executeUpdate();
            
@@ -69,7 +74,10 @@ public class DAO_Libro implements Crud_Generico<Libro>{
 
     @Override
     public void eliminarDato(int id) {
-        String sql= "DELETE FROM LIBROS WHERE id_libro = ?";
+        String sql= """
+                   UPDATE LIBROS SET activo = FALSE
+                   WHERE id_libro = ?
+                   """;
         try(PreparedStatement ps = conexion.prepareStatement(sql)) {
             ps.setInt(1, id);
             int filas = ps.executeUpdate();
@@ -85,10 +93,13 @@ public class DAO_Libro implements Crud_Generico<Libro>{
                       SELECT
                       C.id_categoria,
                       C.nombre_categoria,
+                      C.activo AS Cactivo,
                       L.id_libro,
                       L.id_categoria,
                       L.isbn,
-                      L.titulo
+                      L.titulo,
+                      L.cantidad_disponible,
+                      L.activo AS Lactivo
                       FROM LIBROS L
                       INNER JOIN CATEGORIAS C ON L.id_categoria = C.id_categoria
                         """;
@@ -98,10 +109,11 @@ public class DAO_Libro implements Crud_Generico<Libro>{
              
             while (rs.next()){
                 Categoria c = new Categoria(rs.getInt("id_categoria"), 
-                        rs.getString("nombre_categoria"));
+                        rs.getString("nombre_categoria"), rs.getBoolean("Cactivo"));
                 
                 Libro l = new Libro(rs.getInt("id_Libro"), 
-                        rs.getString("isbn"), rs.getString("titulo"), c);
+                        rs.getString("isbn"), rs.getString("titulo"),
+                        rs.getInt("cantidad_disponible"),rs.getBoolean("Lactivo"), c);
                         
               
             lista.add(l);
@@ -121,10 +133,13 @@ public class DAO_Libro implements Crud_Generico<Libro>{
                        SELECT
                        C.id_categoria,
                        C.nombre_categoria,
+                       C.activo AS Cactivo,
                        L.id_libro,
                        L.id_categoria,
                        L.isbn,
-                       L.titulo
+                       L.titulo,
+                       L.cantidad_disponible,
+                       L.activo AS Lactivo
                        FROM LIBROS L
                        INNER JOIN CATEGORIAS C ON L.id_categoria = C.id_categoria
                        WHERE id_libro = ?
@@ -136,11 +151,13 @@ public class DAO_Libro implements Crud_Generico<Libro>{
              ResultSet rs = ps.executeQuery();
             if(rs.next()) {  
                 Categoria c = new Categoria(rs.getInt("id_categoria"), 
-                        rs.getString("nombre_categoria"));
+                        rs.getString("nombre_categoria"),rs.getBoolean("Cactivo"));
                 
                 l = new Libro(rs.getInt("id_libro"), 
                         rs.getString("isbn"),
-                        rs.getString("titulo") ,
+                        rs.getString("titulo"),
+                        rs.getInt("cantidad_disponible"),
+                        rs.getBoolean("Lactivo"),
                         c);
             }  
         } catch (SQLException e) {
@@ -148,7 +165,31 @@ public class DAO_Libro implements Crud_Generico<Libro>{
         }
         return l;
     }
-
+    
+    public int buscarID(String ISBN) {
+        
+         int id=0;
+         String sql =  """
+                       SELECT 
+                       id_libro
+                       FROM LIBROS 
+                       WHERE ISBN = ?
+                            """;
+       
+        try(PreparedStatement ps = conexion.prepareStatement(sql)){
+            
+            ps.setString(1, ISBN);
+            
+             ResultSet rs = ps.executeQuery();
+            if(rs.next()) {  
+                id = rs.getInt("id_libro"); 
+                        
+            }  
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return id;
+    }
    
     
 }

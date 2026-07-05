@@ -17,7 +17,7 @@ public class Estudiante extends Usuario{
     public Estudiante(int id_estudiante, String codigo, String carrera, int ciclo, 
             int id_usuario, String nombre, String apellido, int edad, String telefono, 
             String email, Rol rol) {
-        super(id_usuario, nombre, apellido, edad, telefono, email, rol);
+        super(nombre, apellido, edad, telefono, email, email, true, rol);
         this.id_estudiante = id_estudiante;
         this.codigo = codigo;
         this.carrera = carrera;
@@ -27,7 +27,7 @@ public class Estudiante extends Usuario{
      public Estudiante(String codigo, String carrera, int ciclo, 
             int id_usuario, String nombre, String apellido, int edad, String telefono, 
             String email, Rol rol) {
-        super(id_usuario, nombre, apellido, edad, telefono, email, rol);
+        super(nombre, apellido, edad, telefono, email, email, true, rol);
         
         this.codigo = codigo;
         this.carrera = carrera;
@@ -66,6 +66,7 @@ public class Estudiante extends Usuario{
         this.ciclo = ciclo;
     }
 
+    
    
     
     

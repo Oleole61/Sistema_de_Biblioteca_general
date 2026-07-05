@@ -3,13 +3,16 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
 package VISTA;
-
+import modelo.Usuario;
+import dao.DAO_Usuario;
+import javax.swing.JOptionPane;
+import Proxy_Login.Proxylogin;
 /**
  *
  * @author fabri
  */
 public class Login extends javax.swing.JFrame {
-
+    DAO_Usuario DAOuser = new DAO_Usuario();
     /**
      * Creates new form Login
      */
@@ -32,11 +35,11 @@ public class Login extends javax.swing.JFrame {
         jLabel2 = new javax.swing.JLabel();
         jLabel3 = new javax.swing.JLabel();
         jLabel4 = new javax.swing.JLabel();
-        jTextField1 = new javax.swing.JTextField();
-        jTextField2 = new javax.swing.JTextField();
+        txt_correo = new javax.swing.JTextField();
+        txt_contraseña = new javax.swing.JTextField();
         jLabel5 = new javax.swing.JLabel();
         jLabel6 = new javax.swing.JLabel();
-        jButton1 = new javax.swing.JButton();
+        btn_ingresar = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -62,24 +65,24 @@ public class Login extends javax.swing.JFrame {
         jLabel4.setText("Contraseña:");
         jPanel2.add(jLabel4, new org.netbeans.lib.awtextra.AbsoluteConstraints(90, 290, -1, -1));
 
-        jTextField1.setBackground(new java.awt.Color(255, 255, 255));
-        jTextField1.setText("\"Example U99999999\"");
-        jTextField1.setToolTipText("dfadfa");
-        jTextField1.addActionListener(new java.awt.event.ActionListener() {
+        txt_correo.setBackground(new java.awt.Color(255, 255, 255));
+        txt_correo.setText("\"Example U99999999\"");
+        txt_correo.setToolTipText("dfadfa");
+        txt_correo.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jTextField1ActionPerformed(evt);
+                txt_correoActionPerformed(evt);
             }
         });
-        jPanel2.add(jTextField1, new org.netbeans.lib.awtextra.AbsoluteConstraints(90, 230, 240, -1));
+        jPanel2.add(txt_correo, new org.netbeans.lib.awtextra.AbsoluteConstraints(90, 230, 240, -1));
 
-        jTextField2.setBackground(new java.awt.Color(255, 255, 255));
-        jTextField2.setText("\"Ingrese su contraseña\"");
-        jTextField2.addActionListener(new java.awt.event.ActionListener() {
+        txt_contraseña.setBackground(new java.awt.Color(255, 255, 255));
+        txt_contraseña.setText("\"Ingrese su contraseña\"");
+        txt_contraseña.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jTextField2ActionPerformed(evt);
+                txt_contraseñaActionPerformed(evt);
             }
         });
-        jPanel2.add(jTextField2, new org.netbeans.lib.awtextra.AbsoluteConstraints(90, 320, 240, -1));
+        jPanel2.add(txt_contraseña, new org.netbeans.lib.awtextra.AbsoluteConstraints(90, 320, 240, -1));
 
         jLabel5.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/user1_img.png"))); // NOI18N
         jPanel2.add(jLabel5, new org.netbeans.lib.awtextra.AbsoluteConstraints(50, 220, -1, 40));
@@ -87,17 +90,17 @@ public class Login extends javax.swing.JFrame {
         jLabel6.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/contraseña_img.png"))); // NOI18N
         jPanel2.add(jLabel6, new org.netbeans.lib.awtextra.AbsoluteConstraints(50, 310, 30, 40));
 
-        jButton1.setBackground(new java.awt.Color(0, 0, 0));
-        jButton1.setFont(new java.awt.Font("Arial Black", 0, 12)); // NOI18N
-        jButton1.setForeground(new java.awt.Color(255, 255, 255));
-        jButton1.setText("Ingresar");
-        jButton1.setBorderPainted(false);
-        jButton1.addActionListener(new java.awt.event.ActionListener() {
+        btn_ingresar.setBackground(new java.awt.Color(0, 0, 0));
+        btn_ingresar.setFont(new java.awt.Font("Arial Black", 0, 12)); // NOI18N
+        btn_ingresar.setForeground(new java.awt.Color(255, 255, 255));
+        btn_ingresar.setText("Ingresar");
+        btn_ingresar.setBorderPainted(false);
+        btn_ingresar.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton1ActionPerformed(evt);
+                btn_ingresarActionPerformed(evt);
             }
         });
-        jPanel2.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(100, 380, 180, 50));
+        jPanel2.add(btn_ingresar, new org.netbeans.lib.awtextra.AbsoluteConstraints(100, 380, 180, 50));
 
         jPanel1.add(jPanel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(310, 0, 380, 460));
 
@@ -117,17 +120,35 @@ public class Login extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void jTextField1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField1ActionPerformed
+    private void txt_correoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txt_correoActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField1ActionPerformed
+    }//GEN-LAST:event_txt_correoActionPerformed
 
-    private void jTextField2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField2ActionPerformed
+    private void txt_contraseñaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txt_contraseñaActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField2ActionPerformed
+    }//GEN-LAST:event_txt_contraseñaActionPerformed
 
-    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jButton1ActionPerformed
+    private void btn_ingresarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_ingresarActionPerformed
+        String correo = txt_correo.getText();
+        String contraseña = txt_contraseña.getText(); // No necesitas hacer cast a (String)
+        Proxylogin pl = new Proxylogin(correo); // Inicializas con el correo
+
+        // Capturamos el resultado del proxy
+        String emailValidado = pl.autenticar(correo, contraseña);
+
+        // Si el resultado NO es nulo, significa que el login fue exitoso
+        if(emailValidado != null){
+         JOptionPane.showMessageDialog(null, "Bienvenido: " + emailValidado, "Confirmacion", JOptionPane.INFORMATION_MESSAGE);
+    
+            // Aquí el email ya está guardado en SesionGlobal.emailUsuario 
+            // gracias a la lógica que pusimos en el Proxy.
+    
+            new Menu_general().setVisible(true);
+            this.dispose();
+        } else {
+            JOptionPane.showMessageDialog(null, "Usuario o contraseña inválidos", "Aviso", JOptionPane.ERROR_MESSAGE);
+        }
+    }//GEN-LAST:event_btn_ingresarActionPerformed
 
     /**
      * @param args the command line arguments
@@ -165,7 +186,7 @@ public class Login extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton jButton1;
+    private javax.swing.JButton btn_ingresar;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
@@ -174,7 +195,7 @@ public class Login extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel6;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
-    private javax.swing.JTextField jTextField1;
-    private javax.swing.JTextField jTextField2;
+    private javax.swing.JTextField txt_contraseña;
+    private javax.swing.JTextField txt_correo;
     // End of variables declaration//GEN-END:variables
 }

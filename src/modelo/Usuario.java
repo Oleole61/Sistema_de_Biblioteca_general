@@ -15,36 +15,48 @@ public class Usuario {
     private int edad;
     private String telefono;
     private String email;
+    private String clave;
+    private boolean activo;
     
     private Rol rol;
 
-    public Usuario(int id_usuario, String nombre, String apellido, int edad, String telefono, String email, Rol rol) {
+    public Usuario() {
+    }
+    
+
+    public Usuario(int id_usuario, String nombre, String apellido, int edad, String telefono, String email, String clave, boolean activo, Rol rol) {
         this.id_usuario = id_usuario;
         this.nombre = nombre;
         this.apellido = apellido;
         this.edad = edad;
         this.telefono = telefono;
         this.email = email;
+        this.clave = clave;
+        this.activo = activo;
         this.rol = rol;
     }
     
-    public Usuario(String nombre, String apellido, int edad, String telefono, String email, Rol rol) {
+    public Usuario(String nombre, String apellido, int edad, String telefono, String email, String clave, boolean activo, Rol rol) {
         
         this.nombre = nombre;
         this.apellido = apellido;
         this.edad = edad;
         this.telefono = telefono;
         this.email = email;
+        this.clave = clave;
+        this.activo = activo;
         this.rol = rol;
     }
-
     
-    public Rol getRol() {
-        return rol;
+    
+    
+
+    public int getId_usuario() {
+        return id_usuario;
     }
 
-    public void setRol(Rol rol) {
-        this.rol = rol;
+    public void setId_usuario(int id_usuario) {
+        this.id_usuario = id_usuario;
     }
 
     public String getNombre() {
@@ -87,13 +99,39 @@ public class Usuario {
         this.email = email;
     }
 
-    public int getId_usuario() {
-        return id_usuario;
+    public String getClave() {
+        return clave;
     }
 
-    public void setId_usuario(int id_usuario) {
-        this.id_usuario = id_usuario;
+    public void setClave(String clave) {
+        this.clave = clave;
     }
+
+    public boolean isActivo() {
+        return activo;
+    }
+    
+    public String getActivoString(){
+        if(activo){
+            return "Activo";
+        }else{
+            return "Inactivo";
+        }
+    }
+
+    public void setActivo(boolean activo) {
+        this.activo = activo;
+    }
+
+    public Rol getRol() {
+        return rol;
+    }
+
+    public void setRol(Rol rol) {
+        this.rol = rol;
+    }
+    
+    
     
     
 }

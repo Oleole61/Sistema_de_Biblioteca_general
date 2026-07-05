@@ -89,14 +89,18 @@ public class DAO_LibroAutor implements Crud_Generico<LibroAutor>{
                      L.id_libro,
                      L.ISBN,
                      L.titulo,
+                     L.cantidad_disponible,
+                     L.activo AS Lactivo,
 
                      C.id_categoria,
                      C.nombre_categoria,
+                     C.activo AS Cactivo,
 
                      A.id_autor,
                      A.nombre,
                      A.apellido,
-                     A.pais
+                     A.pais,
+                     A.activo AS Aactivo
 
                      FROM LIBROS_AUTORES LA
 
@@ -117,13 +121,16 @@ public class DAO_LibroAutor implements Crud_Generico<LibroAutor>{
 
                 Categoria c = new Categoria(
                         rs.getInt("id_categoria"),
-                        rs.getString("nombre_categoria")
+                        rs.getString("nombre_categoria"),
+                        rs.getBoolean("Cactivo")
                 );
 
                 Libro l = new Libro(
                         rs.getInt("id_libro"),
                         rs.getString("ISBN"),
                         rs.getString("titulo"),
+                        rs.getInt("cantidad_disponible"),
+                        rs.getBoolean("Lactivo"),
                         c
                 );
 
@@ -131,7 +138,8 @@ public class DAO_LibroAutor implements Crud_Generico<LibroAutor>{
                         rs.getInt("id_autor"),
                         rs.getString("nombre"),
                         rs.getString("apellido"),
-                        rs.getString("pais")
+                        rs.getString("pais"),
+                        rs.getBoolean("Aactivo")
                 );
 
                 LibroAutor la = new LibroAutor(
@@ -162,14 +170,18 @@ public class DAO_LibroAutor implements Crud_Generico<LibroAutor>{
                      L.id_libro,
                      L.ISBN,
                      L.titulo,
+                     L.cantidad_disponible,
+                     L.activo AS Lactivo,
 
                      C.id_categoria,
                      C.nombre_categoria,
+                     C.activo AS Cactivo,
 
                      A.id_autor,
                      A.nombre,
                      A.apellido,
-                     A.pais
+                     A.pais,
+                     A.activo AS Aactivo
 
                      FROM LIBROS_AUTORES LA
 
@@ -195,13 +207,16 @@ public class DAO_LibroAutor implements Crud_Generico<LibroAutor>{
 
                 Categoria c = new Categoria(
                         rs.getInt("id_categoria"),
-                        rs.getString("nombre_categoria")
+                        rs.getString("nombre_categoria"),
+                        rs.getBoolean("Cactivo")
                 );
 
                 Libro l = new Libro(
                         rs.getInt("id_libro"),
                         rs.getString("ISBN"),
                         rs.getString("titulo"),
+                        rs.getInt("cantidad_disponible"),
+                        rs.getBoolean("Lactivo"),
                         c
                 );
 
@@ -209,7 +224,8 @@ public class DAO_LibroAutor implements Crud_Generico<LibroAutor>{
                         rs.getInt("id_autor"),
                         rs.getString("nombre"),
                         rs.getString("apellido"),
-                        rs.getString("pais")
+                        rs.getString("pais"),
+                        rs.getBoolean("Aactivo")
                 );
 
                 la = new LibroAutor(
@@ -225,4 +241,37 @@ public class DAO_LibroAutor implements Crud_Generico<LibroAutor>{
 
         return la;
     }
+    
+    public int  buscarID(Libro l, Autor a) {
+
+        int id = 0;
+
+        String sql = """
+                     SELECT
+                     id_detalle
+                     FROM LIBROS_AUTORES
+                     WHERE id_libro = ? and id_autor = ?
+                     """;
+
+        try(PreparedStatement ps = conexion.prepareStatement(sql)){
+
+            ps.setInt(1, l.getId_libros());
+            ps.setInt(2, a.getId_autor());
+
+            ResultSet rs = ps.executeQuery();
+
+            if(rs.next()){
+
+                id =  rs.getInt("id_detalle");
+
+            }
+
+        }catch(SQLException e){
+            e.printStackTrace();
+        }
+
+        return id;
+    }
+    
+    
 }

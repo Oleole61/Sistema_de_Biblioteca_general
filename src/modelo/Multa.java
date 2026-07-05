@@ -36,6 +36,10 @@ public class Multa {
         this.prestamo = prestamo;
     }
 
+    public Multa() {
+    }
+      
+      
     public int getId_multa() {
         return id_multa;
     }

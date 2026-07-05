@@ -19,7 +19,7 @@ import java.util.List;
  *
  * @author fabri
  */
-public class DAO_Autor implements Crud_Generico<Autor>{
+public class DAO_Autor  {
     private Connection conexion;
 
     public DAO_Autor() {
@@ -28,14 +28,16 @@ public class DAO_Autor implements Crud_Generico<Autor>{
     
     
     
-    @Override
+
     public void crearDato(Autor obj) {
-        String sql ="INSERT INTO AUTORES (nombre,apellido,pais) VALUES(?,?,?)";
+        String sql ="INSERT INTO AUTORES (nombre,apellido,pais,activo) VALUES(?,?,?,?)";
         try (PreparedStatement ps = conexion.prepareStatement(sql))
         {
             ps.setString(1, obj.getNombre());
             ps.setString(2,obj.getApellido());
             ps.setString(3,obj.getPais());
+            ps.setBoolean(4,obj.isActivo());
+            
             
             ps.executeUpdate();
             
@@ -45,7 +47,7 @@ public class DAO_Autor implements Crud_Generico<Autor>{
        }
     }
 
-    @Override
+
     public void actualizarDato(Autor obj) {
         
         
@@ -66,9 +68,12 @@ public class DAO_Autor implements Crud_Generico<Autor>{
         }
     }
 
-    @Override
+
     public void eliminarDato(int id) {
-         String sql= "DELETE FROM AUTORES WHERE id_autor = ?";
+         String sql= """
+                      UPDATE AUTORES SET activo = FALSE
+                      WHERE id_autor = ?
+                   """;
         try(PreparedStatement ps = conexion.prepareStatement(sql)) {
             ps.setInt(1, id);
             ps.executeUpdate();
@@ -77,7 +82,7 @@ public class DAO_Autor implements Crud_Generico<Autor>{
         }
     }
 
-    @Override
+
     public List<Autor> listarDatos() {
         List<Autor> lista = new LinkedList<>();
         String sql =  """
@@ -85,7 +90,8 @@ public class DAO_Autor implements Crud_Generico<Autor>{
                             id_autor,
                             nombre,
                             apellido,
-                            pais
+                            pais,
+                            activo
                             FROM AUTORES 
                             """;
         
@@ -96,7 +102,8 @@ public class DAO_Autor implements Crud_Generico<Autor>{
                 Autor a = new Autor(rs.getInt("id_autor"), 
                         rs.getString("nombre"), 
                         rs.getString("apellido"), 
-                        rs.getString("pais"));
+                        rs.getString("pais"),
+                        rs.getBoolean("activo"));
               
             lista.add(a);
         }
@@ -107,8 +114,34 @@ public class DAO_Autor implements Crud_Generico<Autor>{
         return lista;
     }
 
-    @Override
-    public Autor buscarporID(int id) {
+
+    public int buscarID(Autor a1) {
+        
+         int id=0;
+         String sql =  """
+                       SELECT 
+                       id_autor
+                       FROM AUTORES 
+                       WHERE nombre = ? and apellido = ? and pais = ?
+                            """;
+       
+        try(PreparedStatement ps = conexion.prepareStatement(sql)){
+            
+            ps.setString(1, a1.getNombre());
+            ps.setString(2, a1.getApellido());
+            ps.setString(3, a1.getPais());
+             ResultSet rs = ps.executeQuery();
+            if(rs.next()) {  
+                id = rs.getInt("id_autor"); 
+                        
+            }  
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return id;
+    }
+    
+    public boolean verificadorExistencia(String nombre, String apellido) {
         
          Autor a = null;
          String sql =  """
@@ -118,23 +151,24 @@ public class DAO_Autor implements Crud_Generico<Autor>{
                        apellido,
                        pais
                        FROM AUTORES 
-                       WHERE id_autor = ?
+                       WHERE nombre = ? and apellido = ?
                             """;
        
         try(PreparedStatement ps = conexion.prepareStatement(sql)){
             
-            ps.setInt(1, id);
+            ps.setString(1, nombre);
+            ps.setString(2, apellido);
              ResultSet rs = ps.executeQuery();
+             
             if(rs.next()) {  
-                a = new Autor(rs.getInt("id_autor"), 
-                        rs.getString("nombre"), 
-                        rs.getString("apellido"), 
-                        rs.getString("pais"));
+                return true;
             }  
         } catch (SQLException e) {
             e.printStackTrace();
+            
         }
-        return a;
+        
+        return false;
     }
 
     

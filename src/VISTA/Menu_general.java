@@ -4,16 +4,7 @@
  */
 package VISTA;
 
-import dao.DAO_Autor;
-import dao.DAO_Categoria;
-import dao.DAO_DetallePrestamo;
-import dao.DAO_Estudiante;
-import dao.DAO_Libro;
-import dao.DAO_LibroAutor;
-import dao.DAO_Multa;
-import dao.DAO_Prestamo;
-import dao.DAO_Rol;
-import dao.DAO_Usuario;
+import dao.*;
 import java.net.ResponseCache;
 import java.util.LinkedList;
 import java.util.List;
@@ -26,22 +17,15 @@ import javax.swing.JPanel;
 import javax.swing.JRadioButton;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
-import modelo.Autor;
-import modelo.Categoria;
-import modelo.Estudiante;
-import modelo.Libro;
-import modelo.LibroAutor;
-import modelo.Rol;
-import modelo.Usuario;
+import modelo.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import javax.swing.RowFilter;
 import javax.swing.table.TableRowSorter;
-import modelo.DetallePrestamo;
-import modelo.Multa;
-import modelo.Prestamo;
 import Proxy_Login.Proxylogin;
 import Proxy_Login.SesionGlobal;
+import Servicios.*;
+import Controlador.*;
 
 
 /**
@@ -49,6 +33,9 @@ import Proxy_Login.SesionGlobal;
  * @author fabri
  */
 public class Menu_general extends javax.swing.JFrame {
+    
+    
+    
     /*Variable gobal para verificar tipo de usuario*/
     Usuario usuariosTipo;
     
@@ -95,186 +82,42 @@ public class Menu_general extends javax.swing.JFrame {
         System.out.println(usuariosTipo.getRol().getTipo_rol());
         
         Rolbd= Rold.listarDatos();
+        /*Tabla Usuarios*/
+        UsuarioServicio userServicio = new UsuarioServicio();
+        UsuarioControlador userControlador = new UsuarioControlador(this, userServicio);
+        userControlador.actualizarTablaUsuario();
+        /**/
         
-        /*Tablas de Usuarios*/
-        DefaultTableModel modeloUsuario = new DefaultTableModel();
-        modeloUsuario.addColumn("id");
-        modeloUsuario.addColumn("Rol");
-        modeloUsuario.addColumn("Nombre");
-        modeloUsuario.addColumn("Apellido");
-        modeloUsuario.addColumn("Edad");
-        modeloUsuario.addColumn("Telefono");
-        modeloUsuario.addColumn("Email");
-        modeloUsuario.addColumn("Clave");
-        modeloUsuario.addColumn("Estado");
-        Usuariosbd = Usuariod.listarDatos();
-        for (Usuario usuario : Usuariosbd) {
-            if(usuario.isActivo()){
-            modeloUsuario.addRow(new Object[]{
-            usuario.getId_usuario(),
-            usuario.getRol().getId_rol(),
-            usuario.getNombre(),
-            usuario.getApellido(),
-            usuario.getEdad() ,
-            usuario.getTelefono(),
-            usuario.getEmail(),
-            usuario.getClave(),
-            usuario.getActivoString()
-            });  
-            }
-            
-        }
-        Usuarios_tbl.setModel(modeloUsuario);
         
         /*Tablas de Libros*/
-        DefaultTableModel modeloLibro = new DefaultTableModel();
-        modeloLibro.addColumn("id");
-        modeloLibro.addColumn("ISBN");
-        modeloLibro.addColumn("Titulo");
-        modeloLibro.addColumn("Categoria");
-        modeloLibro.addColumn("Autor");
-        modeloLibro.addColumn("Pais");
-        modeloLibro.addColumn("Cantidad");
-        modeloLibro.addColumn("Estado");
+        LibroServicio bookServicio = new LibroServicio();
+        LibroControlador bookControlador = new LibroControlador(this, bookServicio);
+        bookControlador.ActualizarTablaLibros();
+        /**/
         
-        LibroAutorbd = LibroAutord.listarDatos();
-        for (LibroAutor LA : LibroAutorbd) {
-            
-            if(LA.getLibro().isActivo()){
-                modeloLibro.addRow(new Object[]{
-                LA.getLibro().getId_libros(),
-                LA.getLibro().getISBN(),
-                LA.getLibro().getTitulo(),
-                LA.getLibro().getCategoria().getNombre_categoria(),
-                LA.getAutor().getNombre()+" "+LA.getAutor().getApellido(),
-                LA.getAutor().getPais(),
-                LA.getLibro().getCantidad_disponible(),
-                LA.getLibro().getActivoString(),
-            });
-                
-            }
-            
-        }
-        Libros_tbl.setModel(modeloLibro);
         
-        DefaultTableModel modeloPrestamos = new DefaultTableModel();
-        modeloPrestamos.addColumn("Usuario");
-        modeloPrestamos.addColumn("Titutlo");
-        modeloPrestamos.addColumn("Categoria");
-        modeloPrestamos.addColumn("id_prestamo");
-        modeloPrestamos.addColumn("Fecha limite");
-        modeloPrestamos.addColumn("Prestamo");
+        /*Tablas de Prestamos*/
+        PrestamoServicio prestServicio = new PrestamoServicio();
+        PrestamoControlador prestControlador = new PrestamoControlador(this, prestServicio);
+        prestControlador.actualizarTablaPrestamo();
+        /**/
         
-        DetallePrestamobd=DetallePrestamod.listarDatos();
-        for (DetallePrestamo DP : DetallePrestamobd) {
-            if(DP.getPrestamo().isActivo()){
-                modeloPrestamos.addRow(new Object[]{
-                DP.getPrestamo().getUsuario().getNombre(),
-                DP.getLibro().getTitulo(),
-                DP.getLibro().getCategoria().getNombre_categoria(),
-                DP.getPrestamo().getId_prestamos(),
-                DP.getPrestamo().getFecha_limite(),
-                DP.getPrestamo().getActivo()
-                });
-            }
-        }
-        
-        tbl_Prestamos.setModel(modeloPrestamos);
-        
+       
         /*Tabla Historial*/
-        DefaultTableModel modeloHistorial=new DefaultTableModel();
-            modeloHistorial.addColumn("Nombre");
-            modeloHistorial.addColumn("Edad");
-            modeloHistorial.addColumn("Correo");
-            modeloHistorial.addColumn("id_prestamo");
-            modeloHistorial.addColumn("Estado");
-            Multabd=Multad.listarDatos();
+        HistorialServicio histoServicio = new HistorialServicio();
+        HistorialControlador histoControlador = new HistorialControlador(this, histoServicio);
+        histoControlador.actualizarTablaHistorial(usuariosTipo.getRol().getTipo_rol());
+        /**/
         
-        if(usuariosTipo.getRol().getTipo_rol().equalsIgnoreCase("Administrador")){
-            
-            for (Multa M : Multabd) {
-                modeloHistorial.addRow(new Object[]{
-                M.getPrestamo().getUsuario().getNombre(),
-                M.getPrestamo().getUsuario().getEdad(),
-                M.getPrestamo().getUsuario().getEmail(),
-                M.getPrestamo().getId_prestamos(),
-                M.getPrestamo().getActivo()
-                });
-            
-            }
-            
-        }else if(usuariosTipo.getRol().getTipo_rol().equalsIgnoreCase("Bibliotecario")){
-            
-            for (Multa M : Multabd) {
-                if(M.getPrestamo().isActivo()){
-                    modeloHistorial.addRow(new Object[]{
-                    M.getPrestamo().getUsuario().getNombre(),
-                    M.getPrestamo().getUsuario().getEdad(),
-                    M.getPrestamo().getUsuario().getEmail(),
-                    M.getPrestamo().getId_prestamos(),
-                    M.getPrestamo().getActivo()
-                    }); 
-                }
-            }
-        }else{
-            for (Multa M : Multabd) {
-                if(M.getPrestamo().getUsuario().getId_usuario()==usuariosTipo.getId_usuario()){
-                    modeloHistorial.addRow(new Object[]{
-                    M.getPrestamo().getUsuario().getNombre(),
-                    M.getPrestamo().getUsuario().getEdad(),
-                    M.getPrestamo().getUsuario().getEmail(),
-                    M.getPrestamo().getId_prestamos(),
-                    M.getPrestamo().getActivo()
-                    }); 
-                }
-            }
-        }
-        
-        Historial_tbl.setModel(modeloHistorial);
         
         /*Tabla Multa*/
-        DefaultTableModel modeloMulta=new DefaultTableModel();
-        modeloMulta.addColumn("Nombre");
-        modeloMulta.addColumn("Correo");
-        modeloMulta.addColumn("id_multa");
-        modeloMulta.addColumn("detalle");
-        modeloMulta.addColumn("Pago");
-        modeloMulta.addColumn("Fecha pago");
-        Multabd=Multad.listarDatos();
+        MultaServicio multaServicio = new MultaServicio();
+        MultaControlador multaControlador = new MultaControlador(this, multaServicio);
+        multaControlador.actualizarTabla(usuariosTipo.getRol().getTipo_rol());
+        /**/
         
-        if(usuariosTipo.getRol().getTipo_rol().equalsIgnoreCase("Administrador")){
-            
-            for (Multa M : Multabd) {
-                
-                if (M.getId_multa() != 0) { // O M.getId_multa() != null, según tu clase
-            modeloMulta.addRow(new Object[]{
-                M.getPrestamo().getUsuario().getNombre(),
-                M.getPrestamo().getUsuario().getEmail(),
-                M.getId_multa(),
-                M.getDetalle_multa(),
-                M.getEstado_pago(),
-                M.getFecha_pago()
-            });
-        }
-            }
-            
-        }else if(usuariosTipo.getRol().getTipo_rol().equalsIgnoreCase("Estudiante")){
-            
-            for (Multa M : Multabd) {
-                if(M.getPrestamo().getUsuario().getId_usuario()==usuariosTipo.getId_usuario()){
-                modeloMulta.addRow(new Object[]{
-                M.getPrestamo().getUsuario().getNombre(),
-                M.getPrestamo().getUsuario().getEmail(),
-                M.getId_multa(),
-                M.getDetalle_multa(),
-                M.getEstado_pago(),
-                M.getFecha_pago()
-                });
-                }
-            }   
-        }
         
-        tbl_multas.setModel(modeloMulta);
+        
     }
 
     /**
@@ -461,8 +304,8 @@ public class Menu_general extends javax.swing.JFrame {
         jPanel2.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         jLabel1.setBackground(new java.awt.Color(204, 0, 0));
-        jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/usuario_img_pequeño.png"))); // NOI18N
-        jPanel2.add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(70, 0, 140, 170));
+        jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Recursos/login_img1.png"))); // NOI18N
+        jPanel2.add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 0, 160, 170));
 
         yo_pnl.setBackground(new java.awt.Color(153, 0, 0));
         yo_pnl.setBorder(new javax.swing.border.SoftBevelBorder(javax.swing.border.BevelBorder.RAISED));
@@ -1027,10 +870,10 @@ public class Menu_general extends javax.swing.JFrame {
         jPanel3.setBackground(new java.awt.Color(255, 255, 255));
         jPanel3.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        jLabel10.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/usuario_img_mediano.png"))); // NOI18N
-        jPanel3.add(jLabel10, new org.netbeans.lib.awtextra.AbsoluteConstraints(40, 130, 250, -1));
+        jLabel10.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Recursos/usuario_img_mediano.png"))); // NOI18N
+        jPanel3.add(jLabel10, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 100, 260, 270));
 
-        jLabel11.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Logo_utp_pequeño.png"))); // NOI18N
+        jLabel11.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Recursos/Logo_utp_pequeño.png"))); // NOI18N
         jPanel3.add(jLabel11, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, 140, 50));
 
         jLabel12.setBackground(new java.awt.Color(255, 255, 255));
@@ -1065,7 +908,7 @@ public class Menu_general extends javax.swing.JFrame {
         jPanel4.setBackground(new java.awt.Color(255, 255, 255));
         jPanel4.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        jLabel57.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Logo_utp_pequeño.png"))); // NOI18N
+        jLabel57.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Recursos/Logo_utp_pequeño.png"))); // NOI18N
         jPanel4.add(jLabel57, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, 140, 50));
 
         Usuarios_tbl.setBackground(new java.awt.Color(255, 255, 255));
@@ -1113,7 +956,7 @@ public class Menu_general extends javax.swing.JFrame {
         jPanel5.setBackground(new java.awt.Color(255, 255, 255));
         jPanel5.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        jLabel58.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Logo_utp_pequeño.png"))); // NOI18N
+        jLabel58.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Recursos/Logo_utp_pequeño.png"))); // NOI18N
         jPanel5.add(jLabel58, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, 140, 50));
 
         Libros_tbl.setModel(new javax.swing.table.DefaultTableModel(
@@ -1185,7 +1028,7 @@ public class Menu_general extends javax.swing.JFrame {
         jPanel6.setBackground(new java.awt.Color(255, 255, 255));
         jPanel6.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        jLabel59.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Logo_utp_pequeño.png"))); // NOI18N
+        jLabel59.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Recursos/Logo_utp_pequeño.png"))); // NOI18N
         jPanel6.add(jLabel59, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, 140, 50));
 
         jPanel10.setBackground(new java.awt.Color(204, 204, 204));
@@ -1289,7 +1132,7 @@ public class Menu_general extends javax.swing.JFrame {
         jPanel7.setBackground(new java.awt.Color(255, 255, 255));
         jPanel7.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        jLabel60.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Logo_utp_pequeño.png"))); // NOI18N
+        jLabel60.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Recursos/Logo_utp_pequeño.png"))); // NOI18N
         jPanel7.add(jLabel60, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, 140, 50));
 
         jLabel66.setText("Nombre:");
@@ -1381,7 +1224,7 @@ public class Menu_general extends javax.swing.JFrame {
         jPanel8.setBackground(new java.awt.Color(255, 255, 255));
         jPanel8.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        jLabel61.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Logo_utp_pequeño.png"))); // NOI18N
+        jLabel61.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Recursos/Logo_utp_pequeño.png"))); // NOI18N
         jPanel8.add(jLabel61, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, 140, 50));
 
         panelCambiante_ptbl.addTab("tab6", jPanel8);
@@ -1389,7 +1232,7 @@ public class Menu_general extends javax.swing.JFrame {
         jPanel9.setBackground(new java.awt.Color(255, 255, 255));
         jPanel9.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        jLabel62.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Logo_utp_pequeño.png"))); // NOI18N
+        jLabel62.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Recursos/Logo_utp_pequeño.png"))); // NOI18N
         jPanel9.add(jLabel62, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, 140, 50));
 
         tbl_multas.setModel(new javax.swing.table.DefaultTableModel(
@@ -1494,7 +1337,10 @@ public class Menu_general extends javax.swing.JFrame {
     }//GEN-LAST:event_cerrar_pnlMouseClicked
 
     private void Uregistro_btnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_Uregistro_btnActionPerformed
-        DefaultTableModel modeloUsuario = (DefaultTableModel) Usuarios_tbl.getModel();
+
+        
+        
+        /*DefaultTableModel modeloUsuario = (DefaultTableModel) Usuarios_tbl.getModel();
         JTextField txtRol = new JTextField(5);
         JTextField txtNombre = new JTextField(15);
         JTextField txtApellido = new JTextField(15);
@@ -1548,7 +1394,7 @@ public class Menu_general extends javax.swing.JFrame {
             
                 int rol = Integer.parseInt(txtRol.getText());
                 
-                /*validaciones*/
+                /*validaciones*//*
                 boolean esNombreValido = !nombre.isEmpty();
                 boolean esApellidoValido = !apellido.isEmpty();
                 boolean esEdadValida = edad >= 13;
@@ -1599,7 +1445,8 @@ public class Menu_general extends javax.swing.JFrame {
                 }
             }    
             
-        reloadTable(modeloUsuario);     
+        reloadTable(modeloUsuario);    
+        */
     }//GEN-LAST:event_Uregistro_btnActionPerformed
     
     private void reloadTable( DefaultTableModel modelo){
@@ -2482,4 +2329,36 @@ public class Menu_general extends javax.swing.JFrame {
     private javax.swing.JPanel usarios_pnl;
     private javax.swing.JPanel yo_pnl;
     // End of variables declaration//GEN-END:variables
+    
+    public javax.swing.JTable getUsuarios_tbl() {
+        return Usuarios_tbl;
+    }
+    
+    public javax.swing.JTable getLibros_tbl(){
+        return Libros_tbl;
+    }
+    
+    public javax.swing.JTable gettbl_Prestamos(){
+        return tbl_Prestamos;
+    }
+    
+    public javax.swing.JTable getHistorial_tbl(){
+        return Historial_tbl;
+    }
+    
+    public javax.swing.JTable gettbl_multas(){
+        return tbl_multas;
+    }
+    
+    public javax.swing.JButton getUregistro_btn(){
+        return Uregistro_btn;
+    }
+    
+    public javax.swing.JButton getUeditar_btn(){
+        return Ueditar_btn;
+    }
+    
+    public javax.swing.JButton getUeliminar_btn(){
+        return Ueliminar_btn;
+    }
 }

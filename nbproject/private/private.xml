@@ -3,6 +3,21 @@
     <editor-bookmarks xmlns="http://www.netbeans.org/ns/editor-bookmarks/2" lastBookmarkId="0"/>
     <open-files xmlns="http://www.netbeans.org/ns/projectui-open-files/2">
         <group name="Trabajos POO"/>
-        <group/>
+        <group>
+            <file>file:/C:/Users/fabri/OneDrive/Documentos/NetBeansProjects/Proyecto_FINAL_DISEÑO/src/Reportes/ReporteGrafico.java</file>
+            <file>file:/C:/Users/fabri/OneDrive/Documentos/NetBeansProjects/Proyecto_FINAL_DISEÑO/src/Reportes/ReporteLibrosMasPrestados.java</file>
+            <file>file:/C:/Users/fabri/OneDrive/Documentos/NetBeansProjects/Proyecto_FINAL_DISEÑO/src/Reportes/ReporteMultas.java</file>
+            <file>file:/C:/Users/fabri/OneDrive/Documentos/NetBeansProjects/Proyecto_FINAL_DISEÑO/src/Util/Validador.java</file>
+            <file>file:/C:/Users/fabri/OneDrive/Documentos/NetBeansProjects/Proyecto_FINAL_DISEÑO/src/Estructura/PilaDevoluciones.java</file>
+            <file>file:/C:/Users/fabri/OneDrive/Documentos/NetBeansProjects/Proyecto_FINAL_DISEÑO/src/Controlador/LibroControlador.java</file>
+            <file>file:/C:/Users/fabri/OneDrive/Documentos/NetBeansProjects/Proyecto_FINAL_DISEÑO/src/Controlador/PrestamoControlador.java</file>
+            <file>file:/C:/Users/fabri/OneDrive/Documentos/NetBeansProjects/Proyecto_FINAL_DISEÑO/src/Controlador/UsuarioControlador.java</file>
+            <file>file:/C:/Users/fabri/OneDrive/Documentos/NetBeansProjects/Proyecto_FINAL_DISEÑO/src/Controlador/MultaControlador.java</file>
+            <file>file:/C:/Users/fabri/OneDrive/Documentos/NetBeansProjects/Proyecto_FINAL_DISEÑO/src/Servicios/PrestamoServicio.java</file>
+            <file>file:/C:/Users/fabri/OneDrive/Documentos/NetBeansProjects/Proyecto_FINAL_DISEÑO/src/Servicios/LibroServicio.java</file>
+            <file>file:/C:/Users/fabri/OneDrive/Documentos/NetBeansProjects/Proyecto_FINAL_DISEÑO/src/modelo/DetallePrestamo.java</file>
+            <file>file:/C:/Users/fabri/OneDrive/Documentos/NetBeansProjects/Proyecto_FINAL_DISEÑO/src/modelo/LibroAutor.java</file>
+            <file>file:/C:/Users/fabri/OneDrive/Documentos/NetBeansProjects/Proyecto_FINAL_DISEÑO/src/dao/DAO_Categoria.java</file>
+        </group>
     </open-files>
 </project-private>

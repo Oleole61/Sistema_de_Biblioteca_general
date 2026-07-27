@@ -34,7 +34,9 @@ import Controlador.*;
  */
 public class Menu_general extends javax.swing.JFrame {
     
+    public MultaControlador multaControlador;
     
+    public HistorialControlador historialControlador;
     
     /*Variable gobal para verificar tipo de usuario*/
     Usuario usuariosTipo;
@@ -72,7 +74,6 @@ public class Menu_general extends javax.swing.JFrame {
      */
     public Menu_general() {
         initComponents();
-        
         String usuarioQueEntro = SesionGlobal.emailUsuario;
         Usuario U = Usuariod.buscarporID(Usuariod.buscarporCorreo(usuarioQueEntro));
         nombreUser_lbl.setText(U.getNombre());
@@ -82,6 +83,7 @@ public class Menu_general extends javax.swing.JFrame {
         System.out.println(usuariosTipo.getRol().getTipo_rol());
         
         Rolbd= Rold.listarDatos();
+        
         /*Tabla Usuarios*/
         UsuarioServicio userServicio = new UsuarioServicio();
         UsuarioControlador userControlador = new UsuarioControlador(this, userServicio);
@@ -91,7 +93,7 @@ public class Menu_general extends javax.swing.JFrame {
         
         /*Tablas de Libros*/
         LibroServicio bookServicio = new LibroServicio();
-        LibroControlador bookControlador = new LibroControlador(this, bookServicio);
+        LibroControlador bookControlador = new LibroControlador(this, bookServicio, usuariosTipo);
         bookControlador.ActualizarTablaLibros();
         /**/
         
@@ -101,12 +103,14 @@ public class Menu_general extends javax.swing.JFrame {
         PrestamoControlador prestControlador = new PrestamoControlador(this, prestServicio);
         prestControlador.actualizarTablaPrestamo();
         /**/
-        
        
-        /*Tabla Historial*/
+        
+        /*Tabla Historial */
         HistorialServicio histoServicio = new HistorialServicio();
-        HistorialControlador histoControlador = new HistorialControlador(this, histoServicio);
-        histoControlador.actualizarTablaHistorial(usuariosTipo.getRol().getTipo_rol());
+        // Asignamos la variable global para que el botón Buscar pueda usarla
+        this.historialControlador = new HistorialControlador(this, histoServicio);
+        // Iniciamos el controlador pasando el rol real del usuario logueado
+        this.historialControlador.iniciarControlador(usuariosTipo.getRol().getTipo_rol());
         /**/
         
         
@@ -115,9 +119,9 @@ public class Menu_general extends javax.swing.JFrame {
         MultaControlador multaControlador = new MultaControlador(this, multaServicio);
         multaControlador.actualizarTabla(usuariosTipo.getRol().getTipo_rol());
         /**/
-        
-        
-        
+       
+        this.multaControlador = new MultaControlador(this, multaServicio);
+        this.multaControlador.iniciarControlador(usuariosTipo.getRol().getTipo_rol());
     }
 
     /**
@@ -1322,369 +1326,75 @@ public class Menu_general extends javax.swing.JFrame {
     }//GEN-LAST:event_historial_pnlMouseClicked
 
     private void reportes_pnlMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_reportes_pnlMouseClicked
-        if(usuariosTipo.getRol().getTipo_rol().equalsIgnoreCase("Administrador")){
-           panelCambiante_ptbl.setSelectedIndex(5);
-        }else{
-            JOptionPane.showMessageDialog(null, "Solo para administradores", "Aviso",3);
+        if (usuariosTipo.getRol().getTipo_rol().equalsIgnoreCase("Administrador")) {
+            panelCambiante_ptbl.setSelectedIndex(5);
+    
+            // Opciones que se le mostrarán al administrador
+            String[] opciones = {
+            "📊 Inventario por Categorías", 
+            "💰 Usuarios con Multas", 
+            "🔥 Libros Más Prestados", 
+            "❌ Cancelar"
+            };
+    
+            int seleccion = JOptionPane.showOptionDialog(
+            null,
+            "Seleccione el reporte estadístico que desea visualizar:",
+            "Panel de Control de Reportes",
+            JOptionPane.DEFAULT_OPTION,
+            JOptionPane.INFORMATION_MESSAGE,
+            null,
+            opciones,
+            opciones[0]
+            );
+    
+            // Evaluamos la opción seleccionada por el usuario
+            switch (seleccion) {
+                case 0: // Inventario por Categorías
+                    Servicios.LibroServicio servicio = new Servicios.LibroServicio();
+                    reportes.ReporteGrafico ventanaReporte = new reportes.ReporteGrafico(servicio);
+                    ventanaReporte.setVisible(true);
+                    break;
+            
+                case 1: // Usuarios con Multas
+                    reportes.ReporteMultas ventanaMultas = new reportes.ReporteMultas();
+                    ventanaMultas.setVisible(true);
+                    break;
+            
+                case 2: // Libros Más Prestados
+                    reportes.ReporteLibrosMasPrestados ventanaPopularidad = new reportes.ReporteLibrosMasPrestados();
+                    ventanaPopularidad.setVisible(true);
+                    break;
+
+                default:
+                    // Si elige "Cancelar" o cierra el diálogo, no hace nada
+                    break;
+                }
+
+        } else {
+            JOptionPane.showMessageDialog(null, "Solo para administradores", "Aviso", 3);
         }
         
     }//GEN-LAST:event_reportes_pnlMouseClicked
 
     private void cerrar_pnlMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_cerrar_pnlMouseClicked
-        panelCambiante_ptbl.setSelectedIndex(6);
         
+        if(!(usuariosTipo.getRol().getTipo_rol().equalsIgnoreCase("Bibliotecario"))){
+           panelCambiante_ptbl.setSelectedIndex(6);
+        }else{
+            JOptionPane.showMessageDialog(null, "Los bibliotacarios no pueden ver multas", "Aviso",3);
+        }
         
     }//GEN-LAST:event_cerrar_pnlMouseClicked
 
     private void Uregistro_btnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_Uregistro_btnActionPerformed
 
         
-        
-        /*DefaultTableModel modeloUsuario = (DefaultTableModel) Usuarios_tbl.getModel();
-        JTextField txtRol = new JTextField(5);
-        JTextField txtNombre = new JTextField(15);
-        JTextField txtApellido = new JTextField(15);
-        JTextField txtEdad = new JTextField(5);
-        JTextField txtTelefono = new JTextField(15);
-        JTextField txtcontraseña = new JTextField(15);
-        JTextField txtEmail = new JTextField(15);
-        JTextField txtcodigo = new JTextField(15);
-        JTextField txtCarrera = new JTextField(15);
-        JTextField txtCiclo = new JTextField(5);
-        
-
-        JPanel panel = new JPanel(new java.awt.GridLayout(7,2));
-        
-        panel.add(new JLabel("Nombre:"));
-        panel.add(txtNombre);
-        
-        panel.add(new JLabel("Apellido:"));
-        panel.add(txtApellido);
-        
-        panel.add(new JLabel("Edad:"));
-        panel.add(txtEdad);
-        
-        panel.add(new JLabel("Telefono:"));
-        panel.add(txtTelefono);
-        
-        panel.add(new JLabel("Email:"));
-        panel.add(txtEmail);
-        
-        panel.add(new JLabel("Contraseña:"));
-        panel.add(txtcontraseña);
-        
-        panel.add(new JLabel("Rol:"));
-        panel.add(txtRol);
-        
-        int resultado = JOptionPane.showConfirmDialog(
-                null,
-                panel,
-                "Ingresar Datos",
-                JOptionPane.OK_CANCEL_OPTION
-        );
-         
-          if (resultado == JOptionPane.OK_OPTION) {
-                String nombre = txtNombre.getText();
-                String apellido = txtApellido.getText();
-                int edad = Integer.parseInt(txtEdad.getText());
-                String telefono = txtTelefono.getText();
-                String email = txtEmail.getText();
-                String contra=txtcontraseña.getText();
-                boolean estado = true;
-            
-                int rol = Integer.parseInt(txtRol.getText());
-                
-                /*validaciones*//*
-                boolean esNombreValido = !nombre.isEmpty();
-                boolean esApellidoValido = !apellido.isEmpty();
-                boolean esEdadValida = edad >= 13;
-                boolean esTelefonoValido = !telefono.isEmpty();
-                boolean esEmailValido = !email.isEmpty();
-                boolean esContraValida = !contra.isEmpty();
-                boolean esRolValido = (rol >= 0 && rol <= 3);
-                
-               if(esNombreValido && esApellidoValido && esEdadValida && esTelefonoValido && 
-                    esEmailValido && esContraValida && esRolValido){
-                    Rol roltemp = encontrarrol(rol);
-                    Usuario user= new Usuario(nombre, apellido, edad, telefono, email, contra,estado, roltemp);
-                    Usuariod.crearDato(user);
-              
-                    if(rol == 3){
-                        JPanel panel1 = new JPanel(new java.awt.GridLayout(3,2));
-                 
-                        panel1.add(new JLabel("Codigo"));
-                        panel1.add(txtcodigo);
-                 
-                        panel1.add(new JLabel("Carrera"));
-                        panel1.add(txtCarrera);
-                 
-                        panel1.add(new JLabel("Ciclo"));
-                        panel1.add(txtCiclo);
-                 
-                 
-                        int resultado1 = JOptionPane.showConfirmDialog(
-                            null,
-                            panel1,
-                            "Ingresar Datos",
-                            JOptionPane.OK_CANCEL_OPTION
-                        );
-                
-                        if(resultado1 == JOptionPane.OK_OPTION){
-                            String Codigo = txtcodigo.getText();
-                            String Carrera = txtCarrera.getText();
-                            int Ciclo = Integer.parseInt(txtCiclo.getText());
-                       
-                            int id_newuser=Usuariod.buscarporNombre(nombre, apellido);
-                            Estudiante estudent= new Estudiante(Codigo, Carrera, Ciclo, id_newuser, nombre, apellido, edad, telefono, email, roltemp);
-                            Estudianted.crearDato(estudent);
-                        }   
-                    }
-                }else{
-                     JOptionPane.showMessageDialog(null,
-                    "Hubo un error pon los datos correctos","ERROR",2); 
-                }
-            }    
-            
-        reloadTable(modeloUsuario);    
-        */
     }//GEN-LAST:event_Uregistro_btnActionPerformed
     
-    private void reloadTable( DefaultTableModel modelo){
-        Usuariosbd=Usuariod.listarDatos();
-        modelo.setRowCount(0);
-        for (Usuario usuario : Usuariosbd) {
-            if(usuario.isActivo()){
-            modelo.addRow(new Object[]{
-            usuario.getId_usuario(),
-            usuario.getRol().getId_rol(),
-            usuario.getNombre(),
-            usuario.getApellido(),
-            usuario.getEdad() ,
-            usuario.getTelefono(),
-            usuario.getEmail(),
-            usuario.getClave(),
-            usuario.getActivoString()
-            });  
-            }
-            
-        }
-    }
-    
-    private void reloadTableL( DefaultTableModel modelo){
-        LibroAutorbd=LibroAutord.listarDatos();
-        modelo.setRowCount(0);
-        for (LibroAutor LA : LibroAutorbd) {
-            if(LA.getLibro().isActivo()){
-                modelo.addRow(new Object[]{
-                LA.getLibro().getId_libros(),
-                LA.getLibro().getISBN(),
-                LA.getLibro().getTitulo(),
-                LA.getLibro().getCategoria().getNombre_categoria(),
-                LA.getAutor().getNombre()+" "+LA.getAutor().getApellido(),
-                LA.getAutor().getPais(),
-                LA.getLibro().getCantidad_disponible(),
-                LA.getLibro().getActivoString(),
-                });
-            }
-        }
-    }
-    
-    private void reloadTableDP( DefaultTableModel modelo){
-        DetallePrestamobd=DetallePrestamod.listarDatos();
-        modelo.setRowCount(0);
-        
-        for (DetallePrestamo DP : DetallePrestamobd) {
-            if(DP.getPrestamo().isActivo()){
-                modelo.addRow(new Object[]{
-                DP.getPrestamo().getUsuario().getNombre(),
-                DP.getLibro().getTitulo(),
-                DP.getLibro().getCategoria().getNombre_categoria(),
-                DP.getPrestamo().getId_prestamos(),
-                DP.getPrestamo().getFecha_limite(),
-                DP.getPrestamo().getActivo()
-                });
-            }
-        } 
-    }
-    
-    private void reloadTableM( DefaultTableModel modelo){
-        Multabd=Multad.listarDatos();
-        modelo.setRowCount(0);
-          if(usuariosTipo.getRol().getTipo_rol().equalsIgnoreCase("Administrador")){
-            
-            for (Multa M : Multabd) {
-                
-                if (M.getId_multa() != 0) { // O M.getId_multa() != null, según tu clase
-            modelo.addRow(new Object[]{
-                M.getPrestamo().getUsuario().getNombre(),
-                M.getPrestamo().getUsuario().getEmail(),
-                M.getId_multa(),
-                M.getDetalle_multa(),
-                M.getEstado_pago(),
-                M.getFecha_pago()
-            });
-        }
-            }
-            
-        }else if(usuariosTipo.getRol().getTipo_rol().equalsIgnoreCase("Estudiante")){
-            
-            for (Multa M : Multabd) {
-                if(M.getPrestamo().getUsuario().getId_usuario()==usuariosTipo.getId_usuario()){
-                modelo.addRow(new Object[]{
-                M.getPrestamo().getUsuario().getNombre(),
-                M.getPrestamo().getUsuario().getEmail(),
-                M.getId_multa(),
-                M.getDetalle_multa(),
-                M.getEstado_pago(),
-                M.getFecha_pago()
-                });
-                }
-            }   
-        }
-    }
-    
-    
-    
-    private Rol encontrarrol(int rolnum){
-         for (Rol r : Rolbd) {
-            switch (rolnum) {
-                case 1:
-                    Rol Roltemp1 = new Rol(rolnum, r.getTipo_rol());
-                    return Roltemp1;
-                case 2:
-                    Rol Roltemp2 = new Rol(rolnum, r.getTipo_rol());
-                    return Roltemp2;
-                case 3:
-                    Rol Roltemp3 = new Rol(rolnum, r.getTipo_rol());
-                    return Roltemp3;
-                default:
-                    throw new AssertionError();
-            }
-        }
-       return null;
-    }
     
     private void Lregistro_btnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_Lregistro_btnActionPerformed
-        
-        if(usuariosTipo.getRol().getTipo_rol().equalsIgnoreCase("Administrador")){
-        DefaultTableModel modeloLibro = (DefaultTableModel) Libros_tbl.getModel();
-        
-        JTextField txtTitulo = new JTextField(15);
-        JTextField txtISBN = new JTextField(5);
-        List<Categoria>Cat= new LinkedList<>();
-        Cat=Categoriad.listarDatos();
-        JComboBox<Categoria>cbCategoria= new JComboBox<>();
-        for (Categoria categoria : Cat) {
-            cbCategoria.addItem(categoria);
-        }
-        
-        JTextField txtNombreA = new JTextField(15);
-        JTextField txtApellidoA = new JTextField(15);
-        JTextField txtPaisA = new JTextField(15);
-        JTextField txtcantidad = new JTextField(15);
-        
-        
-        
-
-        JPanel panel = new JPanel(new java.awt.GridLayout(9,2));
-        
-        
-        panel.add(new JLabel("Datos del Libro: "));
-        panel.add(new JLabel(" "));
-        
-        panel.add(new JLabel("Titulo: "));
-        panel.add(txtTitulo);
-        
-        panel.add(new JLabel("ISBN:"));
-        panel.add(txtISBN);
-        
-        panel.add(new JLabel("Categoria:"));
-        panel.add(cbCategoria);
-        
-        
-        panel.add(new JLabel("Datos del Autor: "));
-        panel.add(new JLabel(" "));
-        
-        panel.add(new JLabel("Nombre :"));
-        panel.add(txtNombreA);
-        
-        panel.add(new JLabel("Apellido:"));
-        panel.add(txtApellidoA);
-        
-        panel.add(new JLabel("Pais:"));
-        panel.add(txtPaisA);
-        
-        panel.add(new JLabel("Cantidad:"));
-        panel.add(txtcantidad);
-        
-         int resultado = JOptionPane.showConfirmDialog(
-                null,
-                panel,
-                "Ingresar Datos",
-                JOptionPane.OK_CANCEL_OPTION
-        );
-         
-          if (resultado == JOptionPane.OK_OPTION) {
-            String Titulo = txtTitulo.getText();
-            String ISBN = txtISBN.getText();
-            Categoria Categoria = (Categoria) cbCategoria.getSelectedItem();
-            String Nombre = txtNombreA.getText();
-            String Apellido = txtApellidoA.getText();
-            String pais = txtPaisA.getText();
-            
-            int cantidad = Integer.parseInt(txtcantidad.getText());
-            
-            if(!(Titulo.isEmpty() && ISBN.isEmpty() && Categoria.getNombre_categoria().isEmpty() && Nombre.isEmpty() && Apellido.isEmpty() && pais.isEmpty() && cantidad<0)){
-               Categoria c = new Categoria(Categoria.getId_categoria(), Categoria.getNombre_categoria(),true);
-            
-                Libro l = new Libro(ISBN, Titulo,cantidad,true ,c);
-                Librod.crearDato(l);
-                int Lid=Librod.buscarID(ISBN);
-            
-                Autor a = new Autor(Nombre, Apellido, pais,true);
-                int id=0;
-          
-                if(!(Autord.verificadorExistencia(Nombre, Apellido))){
-                    Autord.crearDato(a);
-                    id=Autord.buscarID(a);
-                
-                }else{
-                    id=Autord.buscarID(a);
-                }
-                
-                if(id>0){
-                    l.setId_libros(Lid);
-                     a.setId_autor(id); 
-                }
-               
-            
-                LibroAutor LA = new LibroAutor(l, a);
-                LibroAutord.crearDato(LA); 
-            }else{
-                JOptionPane.showMessageDialog(null, "Hubo algo mal ", "ERROR",2);
-            }
-            
-            
-            
-            JOptionPane.showMessageDialog(null,
-                    "Datos Registrados"+
-                    "\nInformacion:"+
-                    "\nTitulo: " + Titulo +
-                    "\nISBN: " + ISBN +
-                    "\nCategoria: " + Categoria +
-                    "\nNombre autor: " + Nombre +
-                    "\nApellido autor: " + Apellido +
-                    "\nPais autor: "+ pais+
-                    "\nCantidad: "+cantidad);
-
-          }
-          
-        reloadTableL(modeloLibro); 
-
-          
-        }else{
-             JOptionPane.showMessageDialog(null, "Solo para administradores", "Aviso",3);
-        }
+       
     }//GEN-LAST:event_Lregistro_btnActionPerformed
 
     private void Hedad_txtActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_Hedad_txtActionPerformed
@@ -1700,130 +1410,13 @@ public class Menu_general extends javax.swing.JFrame {
     }//GEN-LAST:event_Hcorreo_txtActionPerformed
 
     private void HFiltrar_btnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_HFiltrar_btnActionPerformed
-         if(!(usuariosTipo.getRol().getTipo_rol().equalsIgnoreCase("Estudiante"))){
-        
-       
-        if (Historial_tbl.getRowSorter() == null) {
-        Historial_tbl.setRowSorter(new TableRowSorter<>((DefaultTableModel) Historial_tbl.getModel()));
-        }
-       TableRowSorter<DefaultTableModel> sorter = (TableRowSorter<DefaultTableModel>) Historial_tbl.getRowSorter();
-
-        // 2. Obtener los textos de tus campos
-        String nombreBusqueda = Hnombre_txt.getText().toLowerCase();
-        String edadBusqueda = Hedad_txt.getText();
-        String correoBusqueda = Hcorreo_txt.getText().toLowerCase();
-
-        // 3. Crear la lista de filtros
-        List<RowFilter<Object, Object>> filtros = new ArrayList<>();
-
-        if (!nombreBusqueda.isEmpty()) {
-         // 0 es la columna Nombre
-        filtros.add(RowFilter.regexFilter("(?i)" + nombreBusqueda, 0)); 
-        }
-        
-        if (!edadBusqueda.isEmpty()) {
-        // 1 es la columna Edad
-        filtros.add(RowFilter.regexFilter(edadBusqueda, 1)); 
-        }
-        if (!correoBusqueda.isEmpty()) {
-        // 2 es la columna Correo
-        filtros.add(RowFilter.regexFilter("(?i)" + correoBusqueda, 2)); 
-        }
-
-        // 4. Aplicar los filtros
-        if (filtros.isEmpty()) {
-        sorter.setRowFilter(null);
-        } else {
-        sorter.setRowFilter(RowFilter.andFilter(filtros));
-        }
-        Hnombre_txt.setText("");
-        Hedad_txt.setText("");
-        Hcorreo_txt.setText("");
-        
-        }else{
-            JOptionPane.showMessageDialog(null, "Solo para Empleados", "Aviso",3);
-        }
+        if (this.historialControlador != null) {
+        this.historialControlador.ejecutarBusquedaConFiltro();
+    }
     }//GEN-LAST:event_HFiltrar_btnActionPerformed
 
     private void Ueditar_btnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_Ueditar_btnActionPerformed
         
-        DefaultTableModel modeloUsuario = (DefaultTableModel) Usuarios_tbl.getModel();
-        if(Usuarios_tbl.getSelectedRow()==-1){
-            JOptionPane.showMessageDialog(null, "Seleccion un elemento de la tabla porfavor :>", "ERROR",2);
-            return;
-        }
-        int Id_old=(int) modeloUsuario.getValueAt(Usuarios_tbl.getSelectedRow(), 0);
-        int Rol_old= (int) modeloUsuario.getValueAt(Usuarios_tbl.getSelectedRow(), 1);
-        String Nombre_old=(String) modeloUsuario.getValueAt(Usuarios_tbl.getSelectedRow(), 2);
-        String Apellido_old=(String) modeloUsuario.getValueAt(Usuarios_tbl.getSelectedRow(), 3);
-        String Edad_old=String.valueOf((int) modeloUsuario.getValueAt(Usuarios_tbl.getSelectedRow(), 4));
-        String Telefono_old=(String) modeloUsuario.getValueAt(Usuarios_tbl.getSelectedRow(), 5);
-        String Email_old=(String) modeloUsuario.getValueAt(Usuarios_tbl.getSelectedRow(), 6);
-        String Contra_old=(String) modeloUsuario.getValueAt(Usuarios_tbl.getSelectedRow(), 7);
-        
-        
-        
-        
-        JTextField txtNombre = new JTextField(Nombre_old);
-        JTextField txtApellido = new JTextField(Apellido_old);
-        JTextField txtEdad = new JTextField(Edad_old);
-        JTextField txtTelefono = new JTextField(Telefono_old);
-        JTextField txtEmail = new JTextField(Email_old);
-        JTextField txtContra = new JTextField(Contra_old);
-       
-      
-     
-        
-
-        JPanel panelL = new JPanel(new java.awt.GridLayout(6,2));
-     
-   
-        panelL.add(new JLabel("Nombre:"));
-        panelL.add(txtNombre);
-        
-        panelL.add(new JLabel("Apellido:"));
-        panelL.add(txtApellido);
-        
-        panelL.add(new JLabel("Edad:"));
-        panelL.add(txtEdad);
-        
-        panelL.add(new JLabel("Telefono:"));
-        panelL.add(txtTelefono);
-        
-        panelL.add(new JLabel("Email:"));
-        panelL.add(txtEmail);
-        
-        panelL.add(new JLabel("Contraseña:"));
-        panelL.add(txtContra);
-        
-       
-        
-        
-        
-        int resultado = JOptionPane.showConfirmDialog(
-                null,
-                panelL,
-                "Borre y edite los campos",
-                JOptionPane.OK_CANCEL_OPTION
-        );
-         
-          if (resultado == JOptionPane.OK_OPTION) {
-                String nombre = txtNombre.getText();
-                String apellido = txtApellido.getText();
-                int edad = Integer.parseInt(txtEdad.getText());
-                String telefono = txtTelefono.getText();
-                String email = txtEmail.getText();
-                String contra = txtContra.getText();
-                Rol roltemp = encontrarrol(Rol_old);
-                if(!(nombre.isEmpty() && apellido.isEmpty() && edad<13 && telefono.isEmpty() && email.isEmpty() && contra.isEmpty())){
-                  Usuario user= new Usuario(nombre, apellido, edad, telefono, email, contra, true, roltemp);
-                 user.setId_usuario(Id_old);
-                  Usuariod.actualizarDato(user);
-                }else{
-                    JOptionPane.showMessageDialog(null, "Hubo un Error", "ERROR",2);
-                }
-          }
-          reloadTable(modeloUsuario);
     }//GEN-LAST:event_Ueditar_btnActionPerformed
 
     private void Lregistro_btnVetoableChange(java.beans.PropertyChangeEvent evt)throws java.beans.PropertyVetoException {//GEN-FIRST:event_Lregistro_btnVetoableChange
@@ -1831,176 +1424,19 @@ public class Menu_general extends javax.swing.JFrame {
     }//GEN-LAST:event_Lregistro_btnVetoableChange
 
     private void Ueliminar_btnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_Ueliminar_btnActionPerformed
-         
-        DefaultTableModel modeloUsuario = (DefaultTableModel) Usuarios_tbl.getModel();
-        if(Usuarios_tbl.getSelectedRow()==-1){
-            JOptionPane.showMessageDialog(null, "Seleccion un elemento de la tabla porfavor :>", "ERROR",2);
-            return;
-        }
-         int id=(int)modeloUsuario.getValueAt(Usuarios_tbl.getSelectedRow(), 0);
-         Usuariod.eliminarDato(id);
-         reloadTable(modeloUsuario);
+       
     }//GEN-LAST:event_Ueliminar_btnActionPerformed
 
     private void Leditar_btnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_Leditar_btnActionPerformed
-       if(usuariosTipo.getRol().getTipo_rol().equalsIgnoreCase("Administrador")){
-           if(Libros_tbl.getSelectedRow()==-1){
-            JOptionPane.showMessageDialog(null, "Seleccion un elemento de la tabla porfavor :>", "ERROR",2);
-            return;
-            }
-        DefaultTableModel modeloLibro = (DefaultTableModel) Libros_tbl.getModel();
-        int id_libro_old = (int) modeloLibro.getValueAt(Libros_tbl.getSelectedRow(), 0);
-        String ISBN = (String) modeloLibro.getValueAt(Libros_tbl.getSelectedRow(), 1);
-        String Titulo = (String) modeloLibro.getValueAt(Libros_tbl.getSelectedRow(), 2);
-        String[] nombrecompleto=((String) modeloLibro.getValueAt(Libros_tbl.getSelectedRow(), 4)).split(" ");
-        String nombre = nombrecompleto[0];
-        String apellido= nombrecompleto[1];
-        String pais =(String) modeloLibro.getValueAt(Libros_tbl.getSelectedRow(), 5);
-        int cantidad = (Integer) modeloLibro.getValueAt(Libros_tbl.getSelectedRow(), 6);
-        List<Categoria>Cat= new LinkedList<>();
-        Cat=Categoriad.listarDatos();
-        JComboBox<Categoria>cbCategoria= new JComboBox<>();
-        for (Categoria categoria : Cat) {
-            cbCategoria.addItem(categoria);
-        }
        
-        JTextField txtTitulo = new JTextField(Titulo);
-        JTextField txtISBN = new JTextField(ISBN);
-        
-        JTextField txtnomnbre = new JTextField(nombre);
-        JTextField txtapellido = new JTextField(apellido);
-        JTextField txtpais = new JTextField(pais);
-        JTextField txtcantidad = new JTextField(cantidad);
-        
-                
-        JPanel panel = new JPanel(new java.awt.GridLayout(10,2));
-        
-         panel.add(new JLabel("Datos del Libro: "));
-         panel.add(new JLabel(" "));
-        
-         panel.add(new JLabel("Titulo: "));
-         panel.add(txtTitulo);
-        
-         panel.add(new JLabel("ISBN:"));
-         panel.add(txtISBN);
-        
-         panel.add(new JLabel("Categoria:"));
-         panel.add(cbCategoria);
-         
-         panel.add(new JLabel("Cantidad:"));
-         panel.add(txtcantidad);
-        
-         panel.add(new JLabel("Datos del Autor: "));
-         panel.add(new JLabel(" "));
-        
-         panel.add(new JLabel("Nombre :"));
-         panel.add(txtnomnbre);
-        
-         panel.add(new JLabel("Apellido:"));
-         panel.add(txtapellido);
-        
-         panel.add(new JLabel("Pais:"));
-         panel.add(txtpais);
-         
-         
-        
-        int resultado = JOptionPane.showConfirmDialog(
-                null,
-                panel,
-                "Edite de los campos deseados",
-                JOptionPane.OK_CANCEL_OPTION
-        );
-        
-        if(resultado==JOptionPane.OK_OPTION){
-            
-            String titulo = txtTitulo.getText();
-            String isbn = txtISBN.getText();
-            Categoria Categoria = (Categoria) cbCategoria.getSelectedItem();
-            String Nombre = txtnomnbre.getText();
-            String Apellido = txtapellido.getText();
-            String Pais = txtpais.getText();
-            int cant = Integer.parseInt(txtcantidad.getText());
-            if(!(titulo.isEmpty() && isbn.isEmpty() && Categoria.getNombre_categoria().isEmpty() && Nombre.isEmpty() && Apellido.isEmpty() && Pais.isEmpty())){
-                 Libro l = new Libro(id_libro_old,isbn, titulo,cant,true, Categoria);
-                 Librod.actualizarDato(l);
-            
-                 Autor a = new Autor(Nombre, Apellido, Pais,true);
-                 a.setId_autor(Autord.buscarID(a));
-                 Autord.actualizarDato(a);
-                
-                 LibroAutor LA = new LibroAutor(l, a);
-                 LibroAutord.actualizarDato(LA);
-            }
-           
-            
-            JOptionPane.showMessageDialog(null,"Datos editados"+
-                    "\nInformacion: "+
-                    "\nTitulo: " + titulo +
-                    "\nISBN: " + isbn +
-                    "\nCategoria: " + Categoria +
-                    "\nNombre autor: " + Nombre +
-                    "\nApellido autor: " + Apellido +
-                    "\nPais autor: "+ Pais);
-            
-        }
-        
-         reloadTableL(modeloLibro);  
-       }else{
-           JOptionPane.showMessageDialog(null, "Solo para administradores", "Aviso",3);
-       }
-        
     }//GEN-LAST:event_Leditar_btnActionPerformed
 
     private void Leliminar_btnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_Leliminar_btnActionPerformed
        
-        if(usuariosTipo.getRol().getTipo_rol().equalsIgnoreCase("Administrador")){
-            if(Libros_tbl.getSelectedRow()==-1){
-               JOptionPane.showMessageDialog(null, "Seleccion un elemento de la tabla porfavor :>", "ERROR",2);
-               return; 
-            }
-        DefaultTableModel modeloLibro = (DefaultTableModel) Libros_tbl.getModel();
-
-        int id_libro_old = (int) modeloLibro.getValueAt(Libros_tbl.getSelectedRow(), 0);
-        Librod.eliminarDato(id_libro_old);
-            
-         reloadTableL(modeloLibro);  
-         
-       }else{
-         JOptionPane.showMessageDialog(null, "Solo para administradores", "Aviso",3);
-       }
-          
     }//GEN-LAST:event_Leliminar_btnActionPerformed
 
     private void Psolicitar_btnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_Psolicitar_btnActionPerformed
-       DefaultTableModel modeloPrestamo = (DefaultTableModel) tbl_Prestamos.getModel();
-        String codigo = PUcodigo_txt.getText();
-       String nombre= PUnombre_txt.getText();
-       int edad= Integer.parseInt(PUedad_txt.getText());
-       String isbn = PLisbn_txt.getText();
-       String titulo=PLtitulo_txt.getText();
-       int numerodeDias=8;
        
-       if(!(codigo.isEmpty() && nombre.isEmpty() && edad<13)){
-            int idUser=Estudianted.buscaridUserporCodigo(codigo);
-            System.out.println("id de usuario:"+idUser);
-       
-            Usuario U = Usuariod.buscarporID(idUser);
-       
-            LocalDate fecha_inicio= LocalDate.now();
-            LocalDate fecha_limite = fecha_inicio.plusDays(numerodeDias);
-            Prestamo P = new Prestamo(fecha_inicio, fecha_limite, null, true, U);
-            Prestamod.crearDato(P);
-       
-            int id_prestamo=Prestamod.obtenerUltimoIdPrestamo();
-            P.setId_prestamos(id_prestamo);
-       
-            int id_libro=Librod.buscarID(isbn);
-            Libro L = Librod.buscarporID(id_libro);
-       
-            DetallePrestamo DP = new DetallePrestamo(L, P); 
-            DetallePrestamod.crearDato(DP);
-        }
-        reloadTableDP(modeloPrestamo);
     }//GEN-LAST:event_Psolicitar_btnActionPerformed
 
     private void PUcodigo_txtActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_PUcodigo_txtActionPerformed
@@ -2008,36 +1444,6 @@ public class Menu_general extends javax.swing.JFrame {
     }//GEN-LAST:event_PUcodigo_txtActionPerformed
 
     private void PdevolverActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_PdevolverActionPerformed
-       
-        DefaultTableModel modeloPrestamo = (DefaultTableModel) tbl_Prestamos.getModel();
-
-            if(tbl_Prestamos.getSelectedRow()==-1){
-               JOptionPane.showMessageDialog(null, "Seleccion un elemento de la tabla porfavor :>", "ERROR",2);
-               return; 
-            }
-            
-            int idPrestamo = (int) modeloPrestamo.getValueAt(tbl_Prestamos.getSelectedRow(), 3);
-
-            // 2. Crear un objeto préstamo temporal solo para asociarlo a la multa
-            Prestamo prestamoRef = new Prestamo();
-            prestamoRef.setId_prestamos(idPrestamo);
-
-            LocalDate fechaLimite = (LocalDate) modeloPrestamo.getValueAt(tbl_Prestamos.getSelectedRow(), 4);
-            LocalDate hoy = LocalDate.now();
-
-            // 3. Si hay retraso, crear la multa correctamente
-            if (hoy.isAfter(fechaLimite)) {
-                double montoMulta = 50.00;
-                // Pasamos 'prestamoRef' en lugar de 'null'
-                Multa nuevaMulta = new Multa(montoMulta, "Retraso", false, hoy, prestamoRef);
-    
-                Multad.crearDato(nuevaMulta); 
-                JOptionPane.showMessageDialog(null, "Préstamo entregado tarde. Se generó multa.");
-            }
-
-            // 4. Ejecutar la actualización (devolución)
-            Prestamod.eliminarDato(idPrestamo);
-            reloadTableDP(modeloPrestamo);
        
     }//GEN-LAST:event_PdevolverActionPerformed
 
@@ -2057,78 +1463,26 @@ public class Menu_general extends javax.swing.JFrame {
     }//GEN-LAST:event_cerrar_pnl1MouseClicked
 
     private void jLabel8MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel8MouseClicked
-        panelCambiante_ptbl.setSelectedIndex(6);
+        if(!(usuariosTipo.getRol().getTipo_rol().equalsIgnoreCase("Bibliotecario"))){
+           panelCambiante_ptbl.setSelectedIndex(6);
+        }else{
+            JOptionPane.showMessageDialog(null, "Los bibliotacarios no pueden ver multas", "Aviso",3);
+        }
         
     }//GEN-LAST:event_jLabel8MouseClicked
 
     private void btn_buscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_buscarActionPerformed
-       // Limpiar la tabla antes de buscar
-        DefaultTableModel modelo = (DefaultTableModel) Libros_tbl.getModel();
-        modelo.setRowCount(0); 
-
-        // Llamar al método recursivo
-        String busqueda = txtTitulo.getText().trim();
-        buscarRecursivo(LibroAutorbd, busqueda, 0, modelo);
+     
     }//GEN-LAST:event_btn_buscarActionPerformed
 
     private void btn_pagarMultaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_pagarMultaActionPerformed
-        DefaultTableModel modelo = (DefaultTableModel) tbl_multas.getModel();
-        
-        int filaSeleccionada = tbl_multas.getSelectedRow();
-    
-        if (filaSeleccionada != -1) {
-     
-            int idMulta = (int) tbl_multas.getValueAt(filaSeleccionada, 2);
-        
-      
-            boolean estadoActual = (boolean) tbl_multas.getValueAt(filaSeleccionada,4);
-        
-            if (estadoActual) {
-                JOptionPane.showMessageDialog(null, "Esta multa ya está pagada.");
-                return;
-            }
-
-           
-            Multa m = new Multa();
-            m.setId_multa(idMulta);
-            m.setEstado_pago(true);
-            m.setDetalle_multa("sin multa");
-            m.setFecha_pago(LocalDate.now()); 
-
-      
-            Multad.actualizarDato(m);
-        
-        
-            reloadTableM(modelo);
-            JOptionPane.showMessageDialog(null, "Pago registrado con éxito.");
-        
-        } else {
-            JOptionPane.showMessageDialog(null, "Seleccione una fila primero.");
-        }
+       if (this.multaControlador != null) {
+        this.multaControlador.procesarPagoSeleccionado();
+    }
     }//GEN-LAST:event_btn_pagarMultaActionPerformed
 
-    private void buscarRecursivo(List<LibroAutor> lista, String busqueda, int index, DefaultTableModel modelo) {
+    
    
-        if (index >= lista.size()) return;
-
-        LibroAutor la = lista.get(index);
-   
-        if (la.getLibro().getTitulo().toLowerCase().contains(busqueda.toLowerCase())) {
-            modelo.addRow(new Object[]{
-                la.getLibro().getId_libros(),
-                la.getLibro().getISBN(),
-                la.getLibro().getTitulo(),
-                la.getLibro().getCategoria().getNombre_categoria(),
-                la.getAutor().getNombre() + " " + la.getAutor().getApellido(),
-                la.getAutor().getPais(),
-                la.getLibro().getCantidad_disponible(),
-                la.getLibro().getActivoString()
-            });
-        }
-        
-        buscarRecursivo(lista, busqueda, index + 1, modelo);
-        
-    }
     /**
      * @param args the command line arguments
      */
@@ -2330,24 +1684,117 @@ public class Menu_general extends javax.swing.JFrame {
     private javax.swing.JPanel yo_pnl;
     // End of variables declaration//GEN-END:variables
     
-    public javax.swing.JTable getUsuarios_tbl() {
-        return Usuarios_tbl;
-    }
+    
+    /////////////////////////////////////////////
+    ///            TABLA LIBROS               ///
+    /////////////////////////////////////////////
     
     public javax.swing.JTable getLibros_tbl(){
         return Libros_tbl;
     }
     
+    public javax.swing.JButton getbtn_buscar(){
+        return btn_buscar;
+    }
+    
+    public javax.swing.JButton getLregistro_btn(){
+        return Lregistro_btn;
+    }
+    
+    public javax.swing.JButton getLeditar_btn(){
+        return Leditar_btn;
+    }
+    
+    public javax.swing.JButton getLeliminar(){
+        return Leliminar_btn;
+    }
+    
+    public javax.swing.JTextField gettxtTitulo(){
+        return txtTitulo;
+    }
+    
+    /////////////////////////////////////////////
+    ///           TABLA PRESTAMO              ///
+    /////////////////////////////////////////////
+    
     public javax.swing.JTable gettbl_Prestamos(){
         return tbl_Prestamos;
     }
+    
+    public javax.swing.JButton getPsolicitar_btn(){
+        return Psolicitar_btn;
+    }
+    
+    public javax.swing.JButton getPdevolver_btn(){
+        return Pdevolver;
+    }
+    
+    public javax.swing.JTextField getPUcodigo_txt(){
+        return PUcodigo_txt;
+    }
+    
+    public javax.swing.JTextField getPUnombre_txt(){
+        return PUnombre_txt;
+    }
+    
+    public javax.swing.JTextField getPUedad_txt(){
+        return PUedad_txt;
+    }
+    
+    public javax.swing.JTextField getPLisbn_txt(){
+        return PLisbn_txt;
+    }
+    
+    public javax.swing.JTextField getPLtitulo_txt(){
+        return PLtitulo_txt;
+    }
+    
+  
+    /////////////////////////////////////////////
+    ///          TABLA HISTORIAL              ///
+    /////////////////////////////////////////////
     
     public javax.swing.JTable getHistorial_tbl(){
         return Historial_tbl;
     }
     
+    public javax.swing.JButton getHfiltrar_btn(){
+        return HFiltrar_btn;
+    }
+    
+    public javax.swing.JTextField getHnombre_txt(){
+        return Hnombre_txt;
+    }
+    
+    public javax.swing.JTextField getHedad_txt(){
+        return Hedad_txt;
+    }
+    
+    public javax.swing.JTextField getHcorreo_txt(){
+        return Hcorreo_txt;
+    }
+    
+    
+    
+    /////////////////////////////////////////////
+    ///            TABLA MULTAS               ///
+    /////////////////////////////////////////////
+    
     public javax.swing.JTable gettbl_multas(){
         return tbl_multas;
+    }
+
+    public javax.swing.JButton getBtn_pagarMulta() {
+        return btn_pagarMulta; 
+    }
+    
+    
+    
+    /////////////////////////////////////////////
+    ///            TABLA USUARIOS             ///
+    /////////////////////////////////////////////
+    public javax.swing.JTable getUsuarios_tbl() {
+        return Usuarios_tbl;
     }
     
     public javax.swing.JButton getUregistro_btn(){

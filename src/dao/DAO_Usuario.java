@@ -30,18 +30,28 @@ public class DAO_Usuario implements Crud_Generico<Usuario> {
     
     @Override
     public void crearDato(Usuario obj) {
-    // Se agregaron 'password' y 'activo'
         String sql = "INSERT INTO USUARIOS (id_rol, nombre, apellido, edad, telefono, email, clave, activo) VALUES(?,?,?,?,?,?,?,?)";
-        try (PreparedStatement ps = conexion.prepareStatement(sql)) {
+    
+        // 🚀 1. Se añade Statement.RETURN_GENERATED_KEYS para solicitar el ID autogenerado
+        try (PreparedStatement ps = conexion.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setInt(1, obj.getRol().getId_rol());
             ps.setString(2, obj.getNombre());
             ps.setString(3, obj.getApellido());
             ps.setInt(4, obj.getEdad());
             ps.setString(5, obj.getTelefono());
             ps.setString(6, obj.getEmail());
-            ps.setString(7, obj.getClave()); // Asegúrate que tu modelo tenga getClave()
-            ps.setBoolean(8, true);         // Usuario nuevo siempre activo
+            ps.setString(7, obj.getClave());
+            ps.setBoolean(8, true);
+        
             ps.executeUpdate();
+
+            // 🚀 2. Obtenemos la clave generada por PostgreSQL y se la asignamos al objeto Usuario
+            try (ResultSet rs = ps.getGeneratedKeys()) {
+                if (rs.next()) {
+                    obj.setId_usuario(rs.getInt(1)); // ¡Ahora el objeto ya no tiene id = 0!
+                    System.out.println("✅ [DAO_Usuario] Usuario insertado en BD con ID autogenerado: " + obj.getId_usuario());
+                }
+            }
         } catch (SQLException e) {
             e.printStackTrace();
         }

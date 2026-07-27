@@ -199,7 +199,7 @@ public class DAO_Multa implements Crud_Generico<Multa>{
                        INNER JOIN ROLES R ON U.id_rol = R.id_rol
                        WHERE M.id_multa = ?
                        """;
-       
+        
         try(PreparedStatement ps = conexion.prepareStatement(sql)){
             
             ps.setInt(1, id);
@@ -250,4 +250,28 @@ public class DAO_Multa implements Crud_Generico<Multa>{
         return m;
     }
 
+    /**
+     * OPTIMIZACIÓN REGLA DE NEGOCIO:
+     * Verifica directamente en la BD si el usuario tiene multas vigentes sin pagar.
+     * Retorna 'true' si el estado_pago de la multa es 'false' (pendiente).
+     */
+    public boolean tieneMultasPendientes(int idUsuario) {
+        String sql = """
+                     SELECT COUNT(*) AS total 
+                     FROM MULTAS M
+                     INNER JOIN PRESTAMOS P ON M.id_prestamo = P.id_prestamo
+                     WHERE P.id_usuario = ? AND M.estado_pago = false
+                     """;
+        try (PreparedStatement ps = conexion.prepareStatement(sql)) {
+            ps.setInt(1, idUsuario);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt("total") > 0;
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
 }
